@@ -1,0 +1,26 @@
+name: Build pushed commit
+
+on:
+  push:
+    branches: [ "master" ]
+
+jobs:
+  build:
+    permissions:
+      checks: write
+      contents: read
+    uses: 'connectorio/gh-actions-shared/.github/workflows/maven.yml@master'
+    secrets:
+      MAVEN_SECRETS: >-
+        {
+        "CI_DEPLOY_USERNAME": ${{ toJSON(secrets.CI_DEPLOY_USERNAME) }},
+        "CI_DEPLOY_PASSWORD": ${{ toJSON(secrets.CI_DEPLOY_PASSWORD) }}
+        }
+    with:
+      java_version: 11
+      mvn_credentials: |
+        co7io-public-snapshots:CI_DEPLOY_USERNAME:CI_DEPLOY_PASSWORD
+      mvn_server_origins: |
+        co7io-public-snapshots:https://repository.connectorio.cloud
+      deploy: true
+      skip_test_publish: false
