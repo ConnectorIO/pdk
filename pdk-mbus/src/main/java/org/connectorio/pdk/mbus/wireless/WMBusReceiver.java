@@ -63,7 +63,13 @@ public final class WMBusReceiver implements Closeable {
     private long lastProgress;
     private volatile long checksumErrors;
 
+    public WMBusReceiver(WMBusTransport transport, MBusKeyStore keyStore, MBusHandler handler) {
+        this(transport, transport.getFrameFormat(), transport.getTrailingBytes(), keyStore, handler);
+    }
+
     /**
+     * For any other source of frames.
+     *
      * @param trailingBytes number of bytes the receiver adds to each frame, for example the signal strength.
      */
     public WMBusReceiver(Transport transport, WMBusFrameFormat format, int trailingBytes, MBusKeyStore keyStore, MBusHandler handler) {
