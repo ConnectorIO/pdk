@@ -1,0 +1,5 @@
+ConnectorIO Protocol Development Kit
+
+This product contains M-Bus frame descriptions (mspec) and M-Bus decoding tables
+written for Apache PLC4X (https://plc4x.apache.org), licensed under the Apache
+License, Version 2.0.

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.connectorio</groupId>
+    <artifactId>connectorio-oss</artifactId>
+    <!-- 6 and later publish to Maven Central instead of the repositories below -->
+    <version>5</version>
+    <relativePath />
+  </parent>
+
+  <groupId>org.connectorio.pdk</groupId>
+  <artifactId>pdk</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+
+  <name>ConnectorIO PDK</name>
+  <description>Protocol development kit: buffers, transports and code generation for protocols described with mspec.</description>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+    </license>
+  </licenses>
+
+  <scm>
+    <connection>scm:git:https://github.com/ConnectorIO/pdk.git</connection>
+    <developerConnection>scm:git:git@github.com:ConnectorIO/pdk.git</developerConnection>
+    <url>https://github.com/ConnectorIO/pdk</url>
+    <tag>HEAD</tag>
+  </scm>
+
+  <modules>
+    <module>pdk-buffer</module>
+    <module>pdk-transport</module>
+    <module>pdk-codegen</module>
+    <module>pdk-mbus</module>
+    <module>pdk-transport-purejavacomm</module>
+    <module>pdk-mbus-console</module>
+    <module>pdk-wmbus-listener</module>
+    <module>pdk-mbus-reader</module>
+    <module>pdk-mbus-verification</module>
+  </modules>
+
+  <properties>
+    <maven.compiler.release>11</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <plc4x.version>0.13.1</plc4x.version>
+    <junit.version>5.11.4</junit.version>
+
+    <snapshot.repository-id>co7io-public-snapshots</snapshot.repository-id>
+    <snapshot.repository-name>ConnectorIO Public Snapshots</snapshot.repository-name>
+    <snapshot.repository-url>https://repository.connectorio.cloud/repository/co7io-public-snapshots/</snapshot.repository-url>
+
+    <release.repository-id>co7io-public-releases</release.repository-id>
+    <release.repository-name>ConnectorIO Public Releases</release.repository-name>
+    <release.repository-url>https://repository.connectorio.cloud/repository/co7io-public-releases/</release.repository-url>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.connectorio.pdk</groupId>
+        <artifactId>pdk-buffer</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.connectorio.pdk</groupId>
+        <artifactId>pdk-transport</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.connectorio.pdk</groupId>
+        <artifactId>pdk-codegen</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.connectorio.pdk</groupId>
+        <artifactId>pdk-mbus</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <version>${junit.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.13.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.5.2</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-enforcer-plugin</artifactId>
+          <version>3.5.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>exec-maven-plugin</artifactId>
+          <version>3.5.0</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>
