@@ -3,8 +3,15 @@ package org.connectorio.pdk.wmbus.listener;
 
 import org.connectorio.pdk.mbus.console.Console;
 import org.connectorio.pdk.mbus.security.MBusKeyStore;
+import org.connectorio.pdk.mbus.wireless.AmberTransport;
+import org.connectorio.pdk.mbus.wireless.ImstTransport;
+import org.connectorio.pdk.mbus.wireless.PlainTransport;
+import org.connectorio.pdk.mbus.wireless.RadioCraftsTransport;
 import org.connectorio.pdk.mbus.wireless.WMBusFrameFormat;
+import org.connectorio.pdk.mbus.wireless.WMBusMode;
+import org.connectorio.pdk.mbus.wireless.WMBusTransport;
 import org.connectorio.pdk.transport.SerialSettings;
+import org.connectorio.pdk.transport.SerialTransport;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -17,32 +24,39 @@ import java.util.Locale;
  */
 final class Options {
 
+    private static final List<String> RECEIVERS = List.of("amber", "imst", "radiocrafts", "plain");
+
     static final String USAGE = String.join(System.lineSeparator(),
         "Usage: java -jar pdk-wmbus-listener-all.jar --list",
         "       java -jar pdk-wmbus-listener-all.jar <port> [options]",
         "",
         "  --list            show serial ports",
         "  --keys <file>     properties file, one line for each meter: 8 digits = 32 hexadecimal digits of the key",
-        "  --mode <name>     ct: C1 and T1 meters (default), c, t or s: only one of them with a better range",
-        "  --baud <rate>     baud rate, default 9600 (8 data bits, no parity, 1 stop bit)",
+        "  --receiver <name> amber (default): AMB8465-M and others of Amber Wireless or Würth Elektronik",
+        "                    imst: iM871A-USB",
+        "                    radiocrafts: RC1180-MBUS and others",
+        "                    plain: any other, which has to be configured by other means",
+        "  --mode <name>     ct: C1 and T1 meters (default), c, t or s: only one of them with a better range.",
+        "                    Not for plain receivers",
+        "  --baud <rate>     baud rate, default 9600 for amber and plain, 57600 for imst, 19200 for radiocrafts",
+        "                    (8 data bits, no parity, 1 stop bit)",
         "  --learn <hex>     DIF and VIF codes of a compact frame format, can be repeated",
         "  --raw             show all bytes exchanged with the receiver and the codes of each value as well",
         "",
-        "  --receiver <name> amber (default) or plain for others, which have to be configured by other means.",
-        "                    The following options are for plain receivers only:",
+        "For plain receivers only:",
         "  --format <name>   none: the receiver removes CRC fields (default), a or b: frame format including them",
         "  --trailing <n>    number of bytes the receiver adds to each frame, default 0",
         "  --init <hex>      bytes sent to the receiver after the port was opened");
 
     boolean list;
     boolean raw;
-    boolean amber = true;
-    AmberTransport.Mode mode = AmberTransport.Mode.C_AND_T;
     String port;
-    int baudRate = 9600;
-    WMBusFrameFormat format = WMBusFrameFormat.NO_CRC;
-    int trailingBytes;
-    byte[] initialization = {};
+    private String receiver = "amber";
+    private WMBusMode mode;
+    private Integer baudRate;
+    private WMBusFrameFormat format = WMBusFrameFormat.NO_CRC;
+    private int trailingBytes;
+    private byte[] initialization = {};
     final List<byte[]> compactFrameFormats = new ArrayList<>();
     final MBusKeyStore keys = new MBusKeyStore();
     private String plainOption;
@@ -69,8 +83,12 @@ final class Options {
         if (options.port == null && !options.list) {
             throw new IllegalArgumentException("Port is missing");
         }
-        if (options.amber && options.plainOption != null) {
+        boolean plain = options.receiver.equals("plain");
+        if (!plain && options.plainOption != null) {
             throw new IllegalArgumentException(options.plainOption + " needs --receiver plain");
+        }
+        if (plain && options.mode != null) {
+            throw new IllegalArgumentException("The mode of a plain receiver can't be set");
         }
         return options;
     }
@@ -79,12 +97,15 @@ final class Options {
         switch (name) {
             case "--baud":
                 baudRate = number(name, value);
+                if (baudRate <= 0) {
+                    throw new IllegalArgumentException("Invalid baud rate " + value);
+                }
                 break;
             case "--receiver":
-                if (!value.equals("amber") && !value.equals("plain")) {
+                if (!RECEIVERS.contains(value)) {
                     throw new IllegalArgumentException("Unknown receiver " + value);
                 }
-                amber = value.equals("amber");
+                receiver = value;
                 break;
             case "--mode":
                 mode = mode(value);
@@ -112,20 +133,41 @@ final class Options {
         }
     }
 
-    SerialSettings getSerialSettings() {
-        return new SerialSettings(baudRate, 8, SerialSettings.Parity.NONE, SerialSettings.StopBits.ONE);
+    WMBusTransport createTransport(SerialTransport port) {
+        WMBusMode mode = this.mode == null ? WMBusMode.C_AND_T : this.mode;
+        switch (receiver) {
+            case "amber":
+                return new AmberTransport(port, settings(AmberTransport.DEFAULT_SETTINGS), mode);
+            case "imst":
+                return new ImstTransport(port, settings(ImstTransport.DEFAULT_SETTINGS), mode);
+            case "radiocrafts":
+                return new RadioCraftsTransport(port, settings(RadioCraftsTransport.DEFAULT_SETTINGS), mode);
+            default:
+                return new PlainTransport(port, settings(PlainTransport.DEFAULT_SETTINGS), format, trailingBytes, initialization);
+        }
     }
 
-    private static AmberTransport.Mode mode(String value) {
+    /**
+     * @return whether the user asked for bytes behind the frames
+     */
+    boolean hasTrailer() {
+        return trailingBytes > 0;
+    }
+
+    private SerialSettings settings(SerialSettings defaults) {
+        return baudRate == null ? defaults : defaults.withBaudRate(baudRate);
+    }
+
+    private static WMBusMode mode(String value) {
         switch (value.toLowerCase(Locale.ROOT)) {
             case "ct":
-                return AmberTransport.Mode.C_AND_T;
+                return WMBusMode.C_AND_T;
             case "c":
-                return AmberTransport.Mode.C;
+                return WMBusMode.C;
             case "t":
-                return AmberTransport.Mode.T;
+                return WMBusMode.T;
             case "s":
-                return AmberTransport.Mode.S;
+                return WMBusMode.S;
             default:
                 throw new IllegalArgumentException("Unknown mode " + value);
         }

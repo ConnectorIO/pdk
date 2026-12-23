@@ -15,6 +15,7 @@ import org.connectorio.pdk.mbus.transport.MBusTransport;
 import org.connectorio.pdk.mbus.wired.MBusMaster;
 import org.connectorio.pdk.mbus.wireless.WMBusFrameFormat;
 import org.connectorio.pdk.mbus.wireless.WMBusReceiver;
+import org.connectorio.pdk.mbus.wireless.WirelessStick;
 import org.connectorio.pdk.transport.TransportListener;
 import org.junit.jupiter.api.Test;
 
@@ -118,6 +119,27 @@ class AllocationTest {
             transport.listener.received(frame, 0, frame.length);
             assertEquals(MBusResult.OK, receiver.poll(1000));
         });
+    }
+
+    @Test
+    void framesOfSticks() throws Exception {
+        String content = "44" + "2D2C" + "78563412" + "1B" + "07" + "7A01000000" + RECORDS;
+        String length = String.format("%02X", content.length() / 2);
+        for (WirelessStick stick : WirelessStick.all(length, content)) {
+            WMBusReceiver receiver = new WMBusReceiver(stick.transport, new MBusKeyStore(), telegram -> {
+                consumer.onTelegram(telegram);
+                sum += (long) stick.transport.getSignalStrength(telegram.getTrailer());
+            });
+            receiver.open();
+            // Frames which arrived during the setup
+            while (receiver.poll(1) == MBusResult.OK) {
+                sum++;
+            }
+            assertNoAllocation(() -> {
+                stick.receive();
+                assertEquals(MBusResult.OK, receiver.poll(1000));
+            });
+        }
     }
 
     @Test

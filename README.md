@@ -6,9 +6,9 @@ Protocol development kit: buffers, transports and a code generator for protocols
 |---|---|---|
 | `pdk-buffer` | Reading and writing of `byte[]` with byte order, number parsers, ring buffer | none |
 | `pdk-transport` | `Transport`, `SerialTransport` | none |
-| `pdk-mbus` | Wired (EN 13757-2) and wireless (EN 13757-4) M-Bus, encryption, data records | `pdk-buffer`, `pdk-transport` |
+| `pdk-mbus` | Wired (EN 13757-2) and wireless (EN 13757-4) M-Bus, receivers of Amber, IMST and Radiocrafts, encryption, data records | `pdk-buffer`, `pdk-transport` |
 | `pdk-transport-purejavacomm` | `SerialTransport` based on purejavacomm | `pdk-transport`, purejavacomm (BSD), JNA (used under Apache 2.0) |
-| `pdk-wmbus-listener` | Opens a USB or serial port and listens for wM-Bus frames, supports Amber receivers. A library and a runnable jar | all of the above, nothing else to add |
+| `pdk-wmbus-listener` | Command line tool, listens for wM-Bus frames on a USB or serial port, runnable jar | all of the above, nothing else to add |
 | `pdk-mbus-reader` | Reads meters of a wired M-Bus through a USB or serial port, runnable jar | all of the above, nothing else to add |
 | `pdk-mbus-console` | Shared by both command line tools | `pdk-mbus`, `pdk-transport-purejavacomm` |
 | `pdk-codegen` | Generates Java from mspec, build time only | not needed at runtime |
@@ -18,59 +18,22 @@ There is neither PLC4X nor Netty at runtime. The build fails if a shared module 
 
 All modules except `pdk-codegen` and `pdk-mbus-verification` are OSGi bundles as well. Use the normal jars for this, the `-all` jars are for the command line only. In OSGi, `pdk-transport-purejavacomm` also needs the bundles of purejavacomm and JNA.
 
-## Listening on a USB port
+## Wireless meters
 
-`pdk-wmbus-listener-0.1.0-SNAPSHOT-all.jar` contains everything it needs:
-
-    java -jar pdk-wmbus-listener-0.1.0-SNAPSHOT-all.jar --list
-    java -jar pdk-wmbus-listener-0.1.0-SNAPSHOT-all.jar /dev/ttyUSB0 --keys meters.properties
-
-`meters.properties` has a line for each meter, identification number and key:
-
-    63714545 = 00112233445566778899AABBCCDDEEFF
-
-It is made for receivers of Amber Wireless, now Würth Elektronik (AMB8465-M, AMB8426-M / Metis-I and others with the same commands). The mode is set at each start and lasts until the receiver is restarted, its flash memory is not changed. The default is to receive C1 and T1 meters. `--mode c` is more sensitive and sufficient for Kamstrup. Everything is shown with `--raw`. Use `--receiver plain` for other receivers, run it without arguments to see all options.
-
-On Linux access to the port usually requires membership of the group `dialout`.
-
-In an application, add `pdk-wmbus-listener` as the only dependency:
-
-```java
-PureJavaCommTransport port = new PureJavaCommTransport("/dev/ttyUSB0");
-port.configure(AmberTransport.SETTINGS);
-MBusKeyStore keys = new MBusKeyStore().add("63714545", System.getenv("METER_KEY"));
-
-try (WMBusReceiver receiver = new WMBusReceiver(new AmberTransport(port, AmberTransport.Mode.C), WMBusFrameFormat.NO_CRC,
-        AmberTransport.TRAILING_BYTES, keys, telegram -> System.out.println(telegram))) {
-    receiver.open();
-    receiver.run();
-}
-```
-
-## Reading a wired meter
-
-`pdk-mbus-reader-0.1.0-SNAPSHOT-all.jar` reads a meter once and ends. A level converter for M-Bus is required between the port and the bus.
-
-    java -jar pdk-mbus-reader-0.1.0-SNAPSHOT-all.jar --list
-    java -jar pdk-mbus-reader-0.1.0-SNAPSHOT-all.jar /dev/ttyUSB0 12345678
-    java -jar pdk-mbus-reader-0.1.0-SNAPSHOT-all.jar /dev/ttyUSB0 5
-    java -jar pdk-mbus-reader-0.1.0-SNAPSHOT-all.jar /dev/ttyUSB0 --scan
-
-The meter is given by its identification number, always 8 digits, or by its primary address, 0 to 250. `--scan` finds all meters which can be read by identification number. The defaults are 2400 baud and even parity, change them with `--baud` and `--parity`. Everything sent and received is shown with `--raw`, and `--tx` sets another port for sending. The exit code is 0 if the meter was read, 1 if not and 2 for invalid arguments.
-
-## Wireless meters with other receivers
+Applications need `pdk-mbus` and an implementation of `SerialTransport`, for example `pdk-transport-purejavacomm`:
 
 ```java
 MBusKeyStore keys = new MBusKeyStore()
     .add("63714545", System.getenv("METER_KEY"));   // identification number, 32 hexadecimal digits
 
-PureJavaCommTransport port = new PureJavaCommTransport("/dev/ttyUSB0");
-port.configure(new SerialSettings(115200, 8, SerialSettings.Parity.NONE, SerialSettings.StopBits.ONE));
+SerialTransport port = new PureJavaCommTransport("/dev/ttyUSB0");
+WMBusTransport stick = new ImstTransport(port, WMBusMode.C_AND_T);
 
-try (WMBusReceiver receiver = new WMBusReceiver(port, WMBusFrameFormat.NO_CRC, 0, keys, telegram -> {
+try (WMBusReceiver receiver = new WMBusReceiver(stick, keys, telegram -> {
     MBusRecord volume = telegram.find(MBusQuantity.VOLUME);
     if (volume != null) {
-        System.out.println(telegram.getAddress() + " " + volume.doubleValue() + " " + volume.getUnit());
+        System.out.println(telegram.getAddress() + " " + volume.doubleValue() + " " + volume.getUnit()
+            + ", " + stick.getSignalStrength(telegram.getTrailer()) + " dBm");
     }
 })) {
     receiver.open();
@@ -78,10 +41,27 @@ try (WMBusReceiver receiver = new WMBusReceiver(port, WMBusFrameFormat.NO_CRC, 0
 }
 ```
 
-- `WMBusFrameFormat` depends on what the radio module hands over: frames without CRC, or format A or B including them. The number behind it is the count of bytes the module adds to each frame, for example the signal strength. They are available as `telegram.getTrailer()`.
-- The radio module has to be configured by other means, for example to mode C1 for Kamstrup meters.
+| Transport | Receivers | Default baud rate |
+|---|---|---|
+| `AmberTransport` | Amber Wireless, now Würth Elektronik: AMB8465-M, AMB8426-M / Metis-I and others with the same commands | 9600 |
+| `ImstTransport` | IMST iM871A-USB. `C_AND_T` needs firmware 1.4 | 57600 |
+| `RadioCraftsTransport` | Radiocrafts RC1180-MBUS and others with the same commands. The signal strength is known only if RSSI_MODE is enabled in the module | 19200 |
+| `PlainTransport` | Any other, configured by other means | 9600 |
+
+Who is responsible for what:
+
+| | Does | Does not |
+|---|---|---|
+| `SerialTransport` | Device, its streams and thread, applying serial settings | Know anything about receivers or M-Bus |
+| `WMBusTransport` | Serial settings and setup of the receiver, removal of its framing. Closes the port, also if the setup fails | Create threads, look for ports or devices, connect again, change flash memory, decrypt or decode |
+| `WMBusReceiver` | Finds and verifies frames, decrypts, decodes, calls the handler in the thread which calls `run` or `poll` | Know which receiver is used |
+| Application | Chooses port, receiver, mode and keys, provides the thread, opens everything again after an `IOException` | Know baud rates or commands of receivers |
+
+- `open()` blocks until the receiver confirmed its mode, usually far less than a second and a few seconds if it does not answer. The mode lasts until the receiver is restarted.
+- `PlainTransport` takes the frame format (without CRC, or format A or B including them), the number of bytes the receiver adds to each frame, available as `telegram.getTrailer()`, and optionally bytes to initialize the receiver. These are sent once after opening. Their answer is not checked, so implement `WMBusTransport` for receivers which need more than that.
+- `WMBusReceiver` accepts any other `Transport` as well, together with the frame format and the number of trailing bytes.
 - Override `MBusHandler.onRejected` to learn about messages which could not be decrypted or decoded.
-- Kamstrup meters send mostly compact frames, which contain values only. Their format is learned from the full frame sent every few messages. Until then the result is `UNKNOWN_FORMAT`. A known format can be given in advance with `receiver.learnFormat(...)`.
+- Kamstrup meters use mode C1 and send mostly compact frames, which contain values only. Their format is learned from the full frame sent every few messages. Until then the result is `UNKNOWN_FORMAT`. A known format can be given in advance with `receiver.learnFormat(...)`.
 
 ## Wired meters
 
@@ -101,9 +81,36 @@ try (MBusMaster master = new MBusMaster(new SerialMBusTransport(port), new MBusK
 
 `master.search(handler)` finds meters by their secondary addresses. 2400 baud, 8 data bits and even parity are used unless other settings are given to `SerialMBusTransport`.
 
+## Command line: listening for wireless meters
+
+`pdk-wmbus-listener-0.1.0-SNAPSHOT-all.jar` contains everything it needs:
+
+    java -jar pdk-wmbus-listener-0.1.0-SNAPSHOT-all.jar --list
+    java -jar pdk-wmbus-listener-0.1.0-SNAPSHOT-all.jar /dev/ttyUSB0 --keys meters.properties
+    java -jar pdk-wmbus-listener-0.1.0-SNAPSHOT-all.jar /dev/ttyUSB0 --receiver imst --mode c
+
+`meters.properties` has a line for each meter, identification number and key:
+
+    63714545 = 00112233445566778899AABBCCDDEEFF
+
+`--receiver` is `amber` by default, the others are `imst`, `radiocrafts` and `plain`. C1 and T1 meters are received unless `--mode` tells otherwise. `--mode c` is more sensitive and sufficient for Kamstrup. Everything sent and received is shown with `--raw`. Run it without arguments to see all options.
+
+On Linux access to the port usually requires membership of the group `dialout`.
+
+## Command line: reading a wired meter
+
+`pdk-mbus-reader-0.1.0-SNAPSHOT-all.jar` reads a meter once and ends. A level converter for M-Bus is required between the port and the bus.
+
+    java -jar pdk-mbus-reader-0.1.0-SNAPSHOT-all.jar --list
+    java -jar pdk-mbus-reader-0.1.0-SNAPSHOT-all.jar /dev/ttyUSB0 12345678
+    java -jar pdk-mbus-reader-0.1.0-SNAPSHOT-all.jar /dev/ttyUSB0 5
+    java -jar pdk-mbus-reader-0.1.0-SNAPSHOT-all.jar /dev/ttyUSB0 --scan
+
+The meter is given by its identification number, always 8 digits, or by its primary address, 0 to 250. `--scan` finds all meters which can be read by identification number. The defaults are 2400 baud and even parity, change them with `--baud` and `--parity`. Everything sent and received is shown with `--raw`, and `--tx` sets another port for sending. The exit code is 0 if the meter was read, 1 if not and 2 for invalid arguments.
+
 ## Own transports
 
-Implement `Transport`, `SerialTransport` or `MBusTransport`. The transport owns the device, its streams and the threads it needs. Received bytes are passed to the `TransportListener`, in pieces of any size and always by one thread at a time.
+Implement `Transport`, `SerialTransport`, `MBusTransport` or `WMBusTransport`. The transport owns the device, its streams and the threads it needs. Received bytes are passed to the `TransportListener`, in pieces of any size and always by one thread at a time.
 
 ## Objects are reused
 
@@ -121,7 +128,7 @@ Once warmed up, nothing is allocated per frame for receiving, finding frames, ch
 - Extended link layer with AES-CTR, as used by Kamstrup. Security modes 5, 7 (including CMAC) and 10 (CCM) of the transport layer, fragmented messages
 - Data records with all quantities of EN 13757-3, compact and format frames, the old fixed data structure (its unit codes are not translated)
 
-Not included: configuration of radio modules, writing to meters, TCP.
+Not included: permanent configuration of radio modules, writing to meters, TCP.
 
 ## Building
 

@@ -7,9 +7,9 @@ import org.connectorio.pdk.mbus.MBusResult;
 import org.connectorio.pdk.mbus.console.MonitoringTransport;
 import org.connectorio.pdk.mbus.console.RecordFormat;
 import org.connectorio.pdk.mbus.decoder.MBusTelegram;
-import org.connectorio.pdk.mbus.wireless.WMBusFrameFormat;
 import org.connectorio.pdk.mbus.wireless.WMBusReceiver;
-import org.connectorio.pdk.transport.Transport;
+import org.connectorio.pdk.mbus.wireless.WMBusTransport;
+import org.connectorio.pdk.transport.SerialTransport;
 import org.connectorio.pdk.transport.purejavacomm.PureJavaCommTransport;
 
 import java.io.Closeable;
@@ -27,7 +27,7 @@ final class WMBusListener implements Closeable, MBusHandler {
     private final Options options;
     private final PrintStream output;
     private final RecordFormat recordFormat;
-    private final PureJavaCommTransport port;
+    private final WMBusTransport transport;
     private final WMBusReceiver receiver;
 
     /**
@@ -37,12 +37,9 @@ final class WMBusListener implements Closeable, MBusHandler {
         this.options = options;
         this.output = output;
         recordFormat = new RecordFormat(charset, options.raw);
-        port = new PureJavaCommTransport(options.port);
-        port.configure(options.getSerialSettings());
-        Transport transport = options.raw ? new MonitoringTransport(port, this::print) : port;
-        receiver = options.amber
-            ? new WMBusReceiver(new AmberTransport(transport, options.mode), WMBusFrameFormat.NO_CRC, AmberTransport.TRAILING_BYTES, options.keys, this)
-            : new WMBusReceiver(transport, options.format, options.trailingBytes, options.keys, this);
+        SerialTransport port = new PureJavaCommTransport(options.port);
+        transport = options.createTransport(options.raw ? new MonitoringTransport(port, this::print) : port);
+        receiver = new WMBusReceiver(transport, options.keys, this);
         options.compactFrameFormats.forEach(receiver::learnFormat);
     }
 
@@ -53,20 +50,17 @@ final class WMBusListener implements Closeable, MBusHandler {
      */
     void run() throws IOException {
         receiver.open();
-        if (options.initialization.length > 0) {
-            port.write(options.initialization, 0, options.initialization.length);
-        }
-        print("listening on " + options.port + ", " + options.getSerialSettings() + ", " + (options.amber ? "Amber receiver, mode " + options.mode : "frame format " + options.format));
+        print("listening on " + options.port + ", " + transport);
         receiver.run();
     }
 
     @Override
     public void onTelegram(MBusTelegram telegram) {
         StringBuilder text = new StringBuilder(telegram.getAddress() + " " + telegram.getAddress().getDeviceType());
-        if (options.amber) {
-            int signal = telegram.getTrailer().getUnsigned(0);
-            text.append(signal == AmberTransport.UNKNOWN_SIGNAL_STRENGTH ? "" : " " + AmberTransport.toDbm(signal) + " dBm");
-        } else if (telegram.getTrailer().length() > 0) {
+        double signalStrength = transport.getSignalStrength(telegram.getTrailer());
+        if (!Double.isNaN(signalStrength)) {
+            text.append(" ").append(signalStrength).append(" dBm");
+        } else if (options.hasTrailer()) {
             text.append(" trailer ").append(telegram.getTrailer().toHexString());
         }
         for (int i = 0; i < telegram.getRecords().size(); i++) {
