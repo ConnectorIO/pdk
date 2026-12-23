@@ -10,6 +10,7 @@
   </parent>
 
   <artifactId>pdk-mbus-reader</artifactId>
+  <packaging>bundle</packaging>
   <name>ConnectorIO PDK: M-Bus reader</name>
   <description>Reads meters of a wired M-Bus through a USB or serial port. Brings everything needed to do so.</description>
 

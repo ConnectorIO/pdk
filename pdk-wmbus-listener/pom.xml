@@ -10,6 +10,7 @@
   </parent>
 
   <artifactId>pdk-wmbus-listener</artifactId>
+  <packaging>bundle</packaging>
   <name>ConnectorIO PDK: wM-Bus listener</name>
   <description>Opens a USB or serial port and listens for wireless M-Bus frames. Brings everything needed to do so.</description>
 

@@ -16,6 +16,8 @@ Protocol development kit: buffers, transports and a code generator for protocols
 
 There is neither PLC4X nor Netty at runtime. The build fails if a shared module gets any dependency, or if `pdk-mbus` gets one besides the shared modules.
 
+All modules except `pdk-codegen` and `pdk-mbus-verification` are OSGi bundles as well. Use the normal jars for this, the `-all` jars are for the command line only. In OSGi, `pdk-transport-purejavacomm` also needs the bundles of purejavacomm and JNA.
+
 ## Listening on a USB port
 
 `pdk-wmbus-listener-0.1.0-SNAPSHOT-all.jar` contains everything it needs:
