@@ -10,6 +10,7 @@
   </parent>
 
   <artifactId>pdk-transport-purejavacomm</artifactId>
+  <packaging>bundle</packaging>
   <name>ConnectorIO PDK: purejavacomm transport</name>
   <description>Serial transport based on purejavacomm.</description>
 

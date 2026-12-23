@@ -10,6 +10,7 @@
   </parent>
 
   <artifactId>pdk-mbus-console</artifactId>
+  <packaging>bundle</packaging>
   <name>ConnectorIO PDK: M-Bus console</name>
   <description>Shared by the command line tools: ports, key files and output of records.</description>
 

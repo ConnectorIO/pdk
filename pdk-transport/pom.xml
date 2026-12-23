@@ -10,6 +10,7 @@
   </parent>
 
   <artifactId>pdk-transport</artifactId>
+  <packaging>bundle</packaging>
   <name>ConnectorIO PDK: Transport</name>
 
 

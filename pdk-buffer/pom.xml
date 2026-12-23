@@ -10,6 +10,7 @@
   </parent>
 
   <artifactId>pdk-buffer</artifactId>
+  <packaging>bundle</packaging>
   <name>ConnectorIO PDK: Buffers</name>
 
 

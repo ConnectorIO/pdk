@@ -10,6 +10,7 @@
   </parent>
 
   <artifactId>pdk-mbus</artifactId>
+  <packaging>bundle</packaging>
   <name>ConnectorIO PDK: M-Bus</name>
   <description>Wired (EN 13757-2) and wireless (EN 13757-4) M-Bus.</description>
 
