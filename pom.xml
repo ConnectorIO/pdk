@@ -38,6 +38,7 @@
     <module>pdk-transport</module>
     <module>pdk-codegen</module>
     <module>pdk-mbus</module>
+    <module>pdk-iolink</module>
     <module>pdk-transport-purejavacomm</module>
     <module>pdk-mbus-console</module>
     <module>pdk-wmbus-listener</module>

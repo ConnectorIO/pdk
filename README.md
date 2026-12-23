@@ -1,12 +1,13 @@
 # ConnectorIO PDK
 
-Protocol development kit: buffers, transports and a code generator for protocols described with [mspec](https://plc4x.apache.org/), and as the first protocol wired and wireless M-Bus. Java 11 or later.
+Protocol development kit: buffers, transports and a code generator for protocols described with [mspec](https://plc4x.apache.org/), with wired and wireless M-Bus and IO-Link as protocols. Java 11 or later.
 
 | Module | Purpose | Runtime dependencies |
 |---|---|---|
 | `pdk-buffer` | Reading and writing of `byte[]` with byte order, number parsers, ring buffer | none |
 | `pdk-transport` | `Transport`, `SerialTransport` | none |
 | `pdk-mbus` | Wired (EN 13757-2) and wireless (EN 13757-4) M-Bus, receivers of Amber, IMST and Radiocrafts, encryption, data records | `pdk-buffer`, `pdk-transport` |
+| `pdk-iolink` | IO-Link master (IEC 61131-9): messages, process data, parameters, events | `pdk-buffer`, `pdk-transport` |
 | `pdk-transport-purejavacomm` | `SerialTransport` based on purejavacomm | `pdk-transport`, purejavacomm (BSD), JNA (used under Apache 2.0) |
 | `pdk-wmbus-listener` | Command line tool, listens for wM-Bus frames on a USB or serial port, runnable jar | all of the above, nothing else to add |
 | `pdk-mbus-reader` | Reads meters of a wired M-Bus through a USB or serial port, runnable jar | all of the above, nothing else to add |
@@ -14,7 +15,7 @@ Protocol development kit: buffers, transports and a code generator for protocols
 | `pdk-codegen` | Generates Java from mspec, build time only | not needed at runtime |
 | `pdk-mbus-verification` | Tests `pdk-mbus` with serial ports, not a part of the library | not published |
 
-There is neither PLC4X nor Netty at runtime. The build fails if a shared module gets any dependency, or if `pdk-mbus` gets one besides the shared modules.
+There is neither PLC4X nor Netty at runtime. The build fails if a shared module gets any dependency, or if `pdk-mbus` or `pdk-iolink` gets one besides the shared modules.
 
 All modules except `pdk-codegen` and `pdk-mbus-verification` are OSGi bundles as well. Use the normal jars for this, the `-all` jars are for the command line only. In OSGi, `pdk-transport-purejavacomm` also needs the bundles of purejavacomm and JNA.
 
@@ -81,6 +82,39 @@ try (MBusMaster master = new MBusMaster(new SerialMBusTransport(port), new MBusK
 
 `master.search(handler)` finds meters by their secondary addresses. 2400 baud, 8 data bits and even parity are used unless other settings are given to `SerialMBusTransport`.
 
+## IO-Link devices
+
+```java
+SerialTransport port = new PureJavaCommTransport("/dev/ttyACM0");
+try (IOLinkMaster master = new IOLinkMaster(new SerialIOLinkTransport(port))) {
+    master.open();
+    if (master.connect() != IOLinkResult.OK) {
+        return;
+    }
+    ByteSlice value = new ByteSlice();
+    if (master.readParameter(0x10, 0, value) == IOLinkResult.OK) {
+        System.out.println(value.toString(StandardCharsets.UTF_8)); // vendor name
+    }
+    master.operate();
+    while (master.exchange() == IOLinkResult.OK) {
+        System.out.println(master.getInput() + " " + master.isInputValid());
+        master.readEvents(event -> System.out.println(event));
+    }
+}
+```
+
+The line between the computer and the circuit carries plain IO-Link messages, nothing is added to them. The circuit between the serial port and the C/Q line has to:
+
+- Pass octets on in both directions with the settings of the port: 8 data bits, even parity, one stop bit and 4800, 38400 or 230400 baud. The baud rate changes while the master looks for the device. A USB CDC device gets it as line coding.
+- Transmit the octets of a message without gaps, and release the C/Q line right after the last one. The device answers within 10 bit times, which are 43 microseconds at 230400 baud.
+- Send the wake-up request, a pulse of 80 microseconds, each time RTS becomes active. Use `WakeUpLine.DTR` or an own implementation of `WakeUpLine` for something else, such as a GPIO.
+
+Call `setEcho(true)` if the circuit returns what it transmits. Separate ports for rx and tx are supported as well: `new SerialIOLinkTransport(rxPort, txPort, WakeUpLine.RTS)`. Implement `IOLinkTransport` for circuits which work in another way.
+
+One `IOLinkMaster` serves one port with one device. The application calls `exchange()` for each cycle, it waits if the device needs more time than that. The cycle is as regular as the calls and the serial driver are, which is less than the +10 % the standard asks for. Devices can supervise the time announced to them, so give them one which is kept with `setCycleTime(microseconds)` if they do.
+
+Not included: data storage, IODD files, standard IO mode, safety and wireless.
+
 ## Command line: listening for wireless meters
 
 `pdk-wmbus-listener-0.1.0-SNAPSHOT-all.jar` contains everything it needs:
@@ -110,7 +144,7 @@ The meter is given by its identification number, always 8 digits, or by its prim
 
 ## Own transports
 
-Implement `Transport`, `SerialTransport`, `MBusTransport` or `WMBusTransport`. The transport owns the device, its streams and the threads it needs. Received bytes are passed to the `TransportListener`, in pieces of any size and always by one thread at a time.
+Implement `Transport`, `SerialTransport`, `MBusTransport`, `WMBusTransport` or `IOLinkTransport`. The transport owns the device, its streams and the threads it needs. Received bytes are passed to the `TransportListener`, in pieces of any size and always by one thread at a time.
 
 ## Building frames
 
@@ -150,7 +184,7 @@ Not verified, as a single message is not enough to know them: both checksums of 
 
 ## Objects are reused
 
-Telegrams and records given to a handler are **valid during the call only**. Use `telegram.copy()` or `record.copy()` to keep them, or to hand them over to another thread.
+Telegrams, records and events given to a handler are **valid during the call only**. Use their method `copy()` to keep them, or to hand them over to another thread.
 
 Once warmed up, nothing is allocated per frame for receiving, finding frames, checksums, parsing, serializing and decoding of records. A test counts the bytes allocated. The exceptions are:
 
@@ -170,7 +204,7 @@ Not included: permanent configuration of radio modules, writing to meters, TCP.
 
     mvn verify
 
-`regenerate.sh` generates `pdk-mbus/src/main/generated` and the schema `pdk-mbus/src/test/resources/mbus.xsd` from `pdk-mbus/src/main/mspec`. A test fails if this was forgotten. Tests of serial ports need `socat` and are skipped without it.
+`regenerate.sh` generates `src/main/generated` of `pdk-mbus` and `pdk-iolink` from their `src/main/mspec`, and the schema `pdk-mbus/src/test/resources/mbus.xsd`. A test fails if this was forgotten. Tests of serial ports need `socat` and are skipped without it.
 
 ## Test cases in XML
 
