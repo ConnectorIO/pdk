@@ -31,6 +31,10 @@ final class JavaTypes {
         return type instanceof SimpleTypeReference && ((SimpleTypeReference) type).getBaseType() == SimpleTypeReference.SimpleBaseType.BYTE;
     }
 
+    static boolean isSigned(TypeReference type) {
+        return type instanceof SimpleTypeReference && ((SimpleTypeReference) type).getBaseType() == SimpleTypeReference.SimpleBaseType.INT;
+    }
+
     static int bits(TypeReference type) {
         if (type instanceof EnumTypeReference) {
             return ((EnumTypeReference) type).getEnumTypeDefinition().getType()

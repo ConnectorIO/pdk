@@ -71,11 +71,29 @@ public final class MBusTime implements Message {
 
     @Override
     public void serialize(WriteBuffer buffer) {
+        if (reserved1 < 0 || reserved1 > 3) {
+            throw new IllegalStateException("MBusTime.reserved1: does not fit into 2 bits");
+        }
         buffer.writeUnsigned(2, reserved1);
+        if (second < 0 || second > 63) {
+            throw new IllegalStateException("MBusTime.second: does not fit into 6 bits");
+        }
         buffer.writeUnsigned(6, second);
+        if (reserved2 < 0 || reserved2 > 3) {
+            throw new IllegalStateException("MBusTime.reserved2: does not fit into 2 bits");
+        }
         buffer.writeUnsigned(2, reserved2);
+        if (minute < 0 || minute > 63) {
+            throw new IllegalStateException("MBusTime.minute: does not fit into 6 bits");
+        }
         buffer.writeUnsigned(6, minute);
+        if (reserved3 < 0 || reserved3 > 7) {
+            throw new IllegalStateException("MBusTime.reserved3: does not fit into 3 bits");
+        }
         buffer.writeUnsigned(3, reserved3);
+        if (hour < 0 || hour > 31) {
+            throw new IllegalStateException("MBusTime.hour: does not fit into 5 bits");
+        }
         buffer.writeUnsigned(5, hour);
     }
 

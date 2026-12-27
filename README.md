@@ -112,6 +112,42 @@ The meter is given by its identification number, always 8 digits, or by its prim
 
 Implement `Transport`, `SerialTransport`, `MBusTransport` or `WMBusTransport`. The transport owns the device, its streams and the threads it needs. Received bytes are passed to the `TransportListener`, in pieces of any size and always by one thread at a time.
 
+## Building frames
+
+Types in `org.connectorio.pdk.mbus.protocol` can be written as well as read. This is a frame of a water meter with a single record, not encrypted:
+
+```java
+MBusVariableData records = new MBusVariableData();
+MBusDataRecord record = records.getRecords().add();
+record.setFunctionField(MBusFunction.INSTANTANEOUS);
+record.setCoding(MBusDataCoding.INT32);
+MBusDataRecordFixed volume = record.selectFixed();
+volume.getVib().setCode(0x13);                              // litres
+volume.getVib().selectStandard();                           // selectPlainText() for 0x7C, a unit given as text
+volume.getData().set(new byte[]{0x39, 0x30, 0, 0}, 0, 4);   // 12345, least significant byte first
+byte[] data = records.toByteArray();
+
+WMBusFrame frame = new WMBusFrame();
+frame.setControl(0x44);
+frame.getAddress().setManufacturer(0x2C2D);
+frame.getAddress().setIdentificationNumber(0x12345678);
+frame.getAddress().setVersion(0x1B);
+frame.getAddress().setDeviceType(MBusDeviceType.WATER.getValue());
+frame.getUserData().setControlInformation(0x78);
+frame.getUserData().selectNoHeader().getData().set(data, 0, data.length);
+byte[] bytes = frame.toByteArray();
+```
+
+Lengths and checksums are calculated, and **relations between fields are verified**. A wrong combination throws an `IllegalStateException` which names the field, for example `MBusDataRecordFixed.dife: has to be present if, and only if, extension`:
+
+- `setExtension(true)` belongs to `createDife()`, `createVife()` and `createNext()`, one does not imply the other.
+- The selected case has to match the control information, for example `selectShortHeader()` and 0x7A.
+- The number of data bytes has to match the coding of the record.
+- Numbers have to fit into their fields. The length field has 8 bits, so a frame is limited to 255 bytes after it.
+- `WMBusFrameFormatA` and `WMBusFrameFormatB` need their blocks and `setFrameLength`, only their checksums are calculated.
+
+Not verified, as a single message is not enough to know them: both checksums of `MBusCompactFrame`, and whether data bytes are valid records. The content of the buffer is undefined after an error.
+
 ## Objects are reused
 
 Telegrams and records given to a handler are **valid during the call only**. Use `telegram.copy()` or `record.copy()` to keep them, or to hand them over to another thread.
@@ -134,7 +170,30 @@ Not included: permanent configuration of radio modules, writing to meters, TCP.
 
     mvn verify
 
-`regenerate.sh` generates `pdk-mbus/src/main/generated` from `pdk-mbus/src/main/mspec`. A test fails if this was forgotten. Tests of serial ports need `socat` and are skipped without it.
+`regenerate.sh` generates `pdk-mbus/src/main/generated` and the schema `pdk-mbus/src/test/resources/mbus.xsd` from `pdk-mbus/src/main/mspec`. A test fails if this was forgotten. Tests of serial ports need `socat` and are skipped without it.
+
+## Test cases in XML
+
+Files in `pdk-mbus/src/test/resources/testsuite` contain messages as bytes and as XML:
+
+```xml
+<testcase name="SND-NKE to address 1">
+  <hex>1040014116</hex>
+  <MBusFrame xmlns="https://connectorio.org/pdk/mbus">
+    <Short>
+      <control>64</control>
+      <address>1</address>
+    </Short>
+  </MBusFrame>
+</testcase>
+```
+
+Bytes are parsed and compared with the XML, then a message is built from the XML and compared with the bytes. Only fields with a setter appear, so there is no need to calculate lengths or checksums. The schema generated from mspec verifies names, order and ranges.
+
+- `<content>` after the message tells what the bytes of one of its fields mean, for example data records.
+- Types with an argument get it from the attribute `argument`. The default is the number of bytes, which is what types like `MBusUserData` need.
+- To add a test case, write the root element with any valid content: the test fails and prints the message as it was parsed. Compare it with the documentation of the meter before using it.
+- A test fails if a type, a case or a field of mspec is not used by any test case.
 
 ## Releasing
 
@@ -145,6 +204,26 @@ Pushes to `master` publish snapshots to `co7io-public-snapshots`. Releases go to
 
 ## Another protocol
 
-Write its mspec, run `org.connectorio.pdk.codegen.Main` with the output directory, the package, the class with functions called by `STATIC_CALL` and the mspec files, and put the protocol into a module of its own. `pdk-buffer`, `pdk-transport` and the serial module do not know anything about M-Bus.
+Write its mspec, run `org.connectorio.pdk.codegen.Main` with the output directory, the package, the class with functions called by `STATIC_CALL` and the mspec files, and put the protocol into a module of its own. `pdk-buffer`, `pdk-transport` and the serial module do not know anything about M-Bus. `Main --schema` generates the XML schema, and `TestSuite` of `pdk-codegen` runs test cases of any protocol.
 
 The generator supports what M-Bus and its own test protocol need: simple, implicit, const, reserved, optional, checksum, validation, virtual and discriminator fields, enumerations, arrays of bytes and types, and one type switch per type. It stops with an error for anything else, such as strings, nested switches and manual fields.
+
+Expressions have the same meaning as in PLC4X:
+
+| Expression | Meaning |
+|---|---|
+| `curPos` | Bytes since the start of the type, while reading only |
+| `lengthInBytes`, `COUNT(array)` | Size of the type or of an array |
+| `CAST(value, "EnumType")` | Constant with this value, null if there is none |
+| `EnumType.CONSTANT`, `field == null` | A constant, and an optional field which is absent |
+| `STATIC_CALL("function", ...)` | Java function, meant for algorithms such as a CRC |
+
+`[validation 'expression' "description"]` is verified when reading and when writing. A checksum in front of its data takes two fields:
+
+```
+[implicit   uint 16 crc 'STATIC_CALL("crc", payload)'          ]
+[simple     Payload payload                                    ]
+[validation 'crc == STATIC_CALL("crc", payload)' "CRC"         ]
+```
+
+`serialize()` also verifies conditions of optional fields, sizes of arrays, cases of type switches and ranges of numbers. It leaves out expressions which have a value while reading only, because they use an argument of the type, an implicit field, `curPos` or `readBuffer`.

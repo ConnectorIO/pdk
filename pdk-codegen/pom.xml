@@ -22,7 +22,6 @@
     <dependency>
       <groupId>org.connectorio.pdk</groupId>
       <artifactId>pdk-buffer</artifactId>
-      <scope>test</scope>
     </dependency>
   </dependencies>
 

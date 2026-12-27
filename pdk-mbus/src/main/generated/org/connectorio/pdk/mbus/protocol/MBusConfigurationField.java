@@ -128,7 +128,7 @@ public final class MBusConfigurationField implements Message {
         flags = (int) buffer.readUnsigned(3);
         securityMode = (int) buffer.readUnsigned(5);
         hasExtension = false;
-        if (((getSecurityMode() == 7) || (getSecurityMode() == 10)) || (getSecurityMode() == 13)) {
+        if (getSecurityMode() == 7 || getSecurityMode() == 10 || getSecurityMode() == 13) {
             extension = (int) buffer.readUnsigned(8);
             hasExtension = true;
         }
@@ -138,7 +138,7 @@ public final class MBusConfigurationField implements Message {
             hasExtension2 = true;
         }
         hasKeyVersion = false;
-        if ((getSecurityMode() == 10) && ((getExtension() & 0x40) != 0)) {
+        if (getSecurityMode() == 10 && (getExtension() & 0x40) != 0) {
             keyVersion = (int) buffer.readUnsigned(8);
             hasKeyVersion = true;
         }
@@ -154,17 +154,50 @@ public final class MBusConfigurationField implements Message {
     public void serialize(WriteBuffer buffer) {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
+        if (encryptedLength < 0 || encryptedLength > 255) {
+            throw new IllegalStateException("MBusConfigurationField.encryptedLength: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, encryptedLength);
+        if (flags < 0 || flags > 7) {
+            throw new IllegalStateException("MBusConfigurationField.flags: does not fit into 3 bits");
+        }
         buffer.writeUnsigned(3, flags);
+        if (securityMode < 0 || securityMode > 31) {
+            throw new IllegalStateException("MBusConfigurationField.securityMode: does not fit into 5 bits");
+        }
         buffer.writeUnsigned(5, securityMode);
+        if (hasExtension != (getSecurityMode() == 7 || getSecurityMode() == 10 || getSecurityMode() == 13)) {
+            throw new IllegalStateException("MBusConfigurationField.extension: has to be present if, and only if, securityMode == 7 || securityMode == 10 || securityMode == 13");
+        }
+        if (hasExtension && (extension < 0 || extension > 255)) {
+            throw new IllegalStateException("MBusConfigurationField.extension: does not fit into 8 bits");
+        }
         if (hasExtension) {
             buffer.writeUnsigned(8, extension);
+        }
+        if (hasExtension2 != (getSecurityMode() == 10)) {
+            throw new IllegalStateException("MBusConfigurationField.extension2: has to be present if, and only if, securityMode == 10");
+        }
+        if (hasExtension2 && (extension2 < 0 || extension2 > 255)) {
+            throw new IllegalStateException("MBusConfigurationField.extension2: does not fit into 8 bits");
         }
         if (hasExtension2) {
             buffer.writeUnsigned(8, extension2);
         }
+        if (hasKeyVersion != (getSecurityMode() == 10 && (getExtension() & 0x40) != 0)) {
+            throw new IllegalStateException("MBusConfigurationField.keyVersion: has to be present if, and only if, securityMode == 10 && (extension & 0x40) != 0");
+        }
+        if (hasKeyVersion && (keyVersion < 0 || keyVersion > 255)) {
+            throw new IllegalStateException("MBusConfigurationField.keyVersion: does not fit into 8 bits");
+        }
         if (hasKeyVersion) {
             buffer.writeUnsigned(8, keyVersion);
+        }
+        if (hasMessageCounter != (getSecurityMode() == 10)) {
+            throw new IllegalStateException("MBusConfigurationField.messageCounter: has to be present if, and only if, securityMode == 10");
+        }
+        if (hasMessageCounter && (messageCounter < 0 || messageCounter > 4294967295L)) {
+            throw new IllegalStateException("MBusConfigurationField.messageCounter: does not fit into 32 bits");
         }
         if (hasMessageCounter) {
             buffer.writeUnsigned(32, messageCounter);

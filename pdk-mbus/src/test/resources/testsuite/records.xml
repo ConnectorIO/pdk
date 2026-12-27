@@ -1,0 +1,1119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<testsuite xmlns="https://connectorio.org/pdk/testsuite">
+
+  <testcase name="coding: no data">
+    <hex>0013</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>NO_DATA</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <data/>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: 8 bits">
+    <hex>01FD1780</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT8</coding>
+        <Fixed>
+          <vib>
+            <extension>true</extension>
+            <code>125</code>
+            <Standard>
+              <vife>
+                <extension>false</extension>
+                <code>23</code>
+              </vife>
+            </Standard>
+          </vib>
+          <data>80</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: 16 bits">
+    <hex>025A9CFF</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT16</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>90</code>
+            <Standard/>
+          </vib>
+          <data>9CFF</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: 24 bits">
+    <hex>0313153100</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT24</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <data>153100</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: 32 bits">
+    <hex>040601000080</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT32</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>6</code>
+            <Standard/>
+          </vib>
+          <data>01000080</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: 32 bits, floating point">
+    <hex>052B0000C03F</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>REAL32</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>43</code>
+            <Standard/>
+          </vib>
+          <data>0000C03F</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: 48 bits">
+    <hex>0606665544332211</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT48</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>6</code>
+            <Standard/>
+          </vib>
+          <data>665544332211</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: 64 bits">
+    <hex>07038877665544332211</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT64</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>3</code>
+            <Standard/>
+          </vib>
+          <data>8877665544332211</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: selection for readout">
+    <hex>0813</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>READOUT_SELECTION</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <data/>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: BCD, 2 digits">
+    <hex>095A42</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>BCD_2_DIGIT</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>90</code>
+            <Standard/>
+          </vib>
+          <data>42</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: BCD, 4 digits">
+    <hex>0A5A34F1</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>BCD_4_DIGIT</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>90</code>
+            <Standard/>
+          </vib>
+          <data>34F1</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: BCD, 6 digits">
+    <hex>0B13563412</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>BCD_6_DIGIT</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <data>563412</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: BCD, 8 digits">
+    <hex>0C1427048502</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>BCD_8_DIGIT</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>20</code>
+            <Standard/>
+          </vib>
+          <data>27048502</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="coding: BCD, 12 digits">
+    <hex>0E06129078563412</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>BCD_12_DIGIT</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>6</code>
+            <Standard/>
+          </vib>
+          <data>129078563412</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="functions: instantaneous, maximum, minimum, error">
+    <hex>025A0100125A0200225A0300325A0400</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT16</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>90</code>
+            <Standard/>
+          </vib>
+          <data>0100</data>
+        </Fixed>
+      </records>
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>MAXIMUM</functionField>
+        <coding>INT16</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>90</code>
+            <Standard/>
+          </vib>
+          <data>0200</data>
+        </Fixed>
+      </records>
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>MINIMUM</functionField>
+        <coding>INT16</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>90</code>
+            <Standard/>
+          </vib>
+          <data>0300</data>
+        </Fixed>
+      </records>
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>ERROR</functionField>
+        <coding>INT16</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>90</code>
+            <Standard/>
+          </vib>
+          <data>0400</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="storage number 1">
+    <hex>441301000000</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>1</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT32</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <data>01000000</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="one DIFE: storage number 2, tariff 1, sub unit 1">
+    <hex>84511301000000</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>true</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT32</coding>
+        <Fixed>
+          <dife>
+            <extension>false</extension>
+            <subUnit>1</subUnit>
+            <tariff>1</tariff>
+            <storageNumber>1</storageNumber>
+          </dife>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <data>01000000</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="four DIFE: storage number, tariff and sub unit">
+    <hex>C4819293041301000000</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>true</extension>
+        <storageNumberLsb>1</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT32</coding>
+        <Fixed>
+          <dife>
+            <extension>true</extension>
+            <subUnit>0</subUnit>
+            <tariff>0</tariff>
+            <storageNumber>1</storageNumber>
+            <next>
+              <extension>true</extension>
+              <subUnit>0</subUnit>
+              <tariff>1</tariff>
+              <storageNumber>2</storageNumber>
+              <next>
+                <extension>true</extension>
+                <subUnit>0</subUnit>
+                <tariff>1</tariff>
+                <storageNumber>3</storageNumber>
+                <next>
+                  <extension>false</extension>
+                  <subUnit>0</subUnit>
+                  <tariff>0</tariff>
+                  <storageNumber>4</storageNumber>
+                </next>
+              </next>
+            </next>
+          </dife>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <data>01000000</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="one VIFE: volume, positive contributions only">
+    <hex>04933B01000000</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT32</coding>
+        <Fixed>
+          <vib>
+            <extension>true</extension>
+            <code>19</code>
+            <Standard>
+              <vife>
+                <extension>false</extension>
+                <code>59</code>
+              </vife>
+            </Standard>
+          </vib>
+          <data>01000000</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="three VIFE">
+    <hex>0493BBBC7F01000000</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT32</coding>
+        <Fixed>
+          <vib>
+            <extension>true</extension>
+            <code>19</code>
+            <Standard>
+              <vife>
+                <extension>true</extension>
+                <code>59</code>
+                <next>
+                  <extension>true</extension>
+                  <code>60</code>
+                  <next>
+                    <extension>false</extension>
+                    <code>127</code>
+                  </next>
+                </next>
+              </vife>
+            </Standard>
+          </vib>
+          <data>01000000</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="VIF extension tables">
+    <hex>02FD48000902FB1A1902</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT16</coding>
+        <Fixed>
+          <vib>
+            <extension>true</extension>
+            <code>125</code>
+            <Standard>
+              <vife>
+                <extension>false</extension>
+                <code>72</code>
+              </vife>
+            </Standard>
+          </vib>
+          <data>0009</data>
+        </Fixed>
+      </records>
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT16</coding>
+        <Fixed>
+          <vib>
+            <extension>true</extension>
+            <code>123</code>
+            <Standard>
+              <vife>
+                <extension>false</extension>
+                <code>26</code>
+              </vife>
+            </Standard>
+          </vib>
+          <data>1902</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="plain text unit after the VIF, %RH">
+    <hex>02FC0348522574D411</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT16</coding>
+        <Fixed>
+          <vib>
+            <extension>true</extension>
+            <code>124</code>
+            <PlainText>
+              <leadingText>
+                <text>485225</text>
+              </leadingText>
+              <vife>
+                <extension>false</extension>
+                <code>116</code>
+              </vife>
+            </PlainText>
+          </vib>
+          <data>D411</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="plain text unit after the last VIFE, %RH">
+    <hex>02FC7403485225D411</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT16</coding>
+        <Fixed>
+          <vib>
+            <extension>true</extension>
+            <code>124</code>
+            <PlainText>
+              <vife>
+                <extension>false</extension>
+                <code>116</code>
+              </vife>
+              <trailingText>
+                <text>485225</text>
+              </trailingText>
+            </PlainText>
+          </vib>
+          <data>D411</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="plain text unit without a VIFE, %RH">
+    <hex>027C03485225D411</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT16</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>124</code>
+            <PlainText>
+              <leadingText>
+                <text>485225</text>
+              </leadingText>
+            </PlainText>
+          </vib>
+          <data>D411</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="variable length: text 3.2.1">
+    <hex>0DFD0C05312E322E33</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>VARIABLE_LENGTH</coding>
+        <Variable>
+          <vib>
+            <extension>true</extension>
+            <code>125</code>
+            <Standard>
+              <vife>
+                <extension>false</extension>
+                <code>12</code>
+              </vife>
+            </Standard>
+          </vib>
+          <lvar>
+            <value>5</value>
+          </lvar>
+          <data>312E322E33</data>
+        </Variable>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="variable length: empty text">
+    <hex>0DFD0C00</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>VARIABLE_LENGTH</coding>
+        <Variable>
+          <vib>
+            <extension>true</extension>
+            <code>125</code>
+            <Standard>
+              <vife>
+                <extension>false</extension>
+                <code>12</code>
+              </vife>
+            </Standard>
+          </vib>
+          <lvar>
+            <value>0</value>
+          </lvar>
+          <data/>
+        </Variable>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="variable length: positive and negative BCD">
+    <hex>0D13C234120D13D23412</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>VARIABLE_LENGTH</coding>
+        <Variable>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <lvar>
+            <value>194</value>
+          </lvar>
+          <data>3412</data>
+        </Variable>
+      </records>
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>VARIABLE_LENGTH</coding>
+        <Variable>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <lvar>
+            <value>210</value>
+          </lvar>
+          <data>3412</data>
+        </Variable>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="variable length: binary, 4 and 16 bytes">
+    <hex>0D13E4010203040D78F00123456789ABCDEF0123456789ABCDEF</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>VARIABLE_LENGTH</coding>
+        <Variable>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <lvar>
+            <value>228</value>
+          </lvar>
+          <data>01020304</data>
+        </Variable>
+      </records>
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>VARIABLE_LENGTH</coding>
+        <Variable>
+          <vib>
+            <extension>false</extension>
+            <code>120</code>
+            <Standard/>
+          </vib>
+          <lvar>
+            <value>240</value>
+          </lvar>
+          <data>0123456789ABCDEF0123456789ABCDEF</data>
+        </Variable>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="variable length with DIFE">
+    <hex>8D4013E101</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>true</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>VARIABLE_LENGTH</coding>
+        <Variable>
+          <dife>
+            <extension>false</extension>
+            <subUnit>1</subUnit>
+            <tariff>0</tariff>
+            <storageNumber>0</storageNumber>
+          </dife>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <lvar>
+            <value>225</value>
+          </lvar>
+          <data>01</data>
+        </Variable>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="special: idle filler">
+    <hex>2F2F0413393000002F</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>MINIMUM</functionField>
+        <coding>SPECIAL_FUNCTION</coding>
+        <Special>
+          <data/>
+        </Special>
+      </records>
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>MINIMUM</functionField>
+        <coding>SPECIAL_FUNCTION</coding>
+        <Special>
+          <data/>
+        </Special>
+      </records>
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT32</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <data>39300000</data>
+        </Fixed>
+      </records>
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>MINIMUM</functionField>
+        <coding>SPECIAL_FUNCTION</coding>
+        <Special>
+          <data/>
+        </Special>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="special: manufacturer specific data">
+    <hex>0413393000000F0102</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT32</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <data>39300000</data>
+        </Fixed>
+      </records>
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>SPECIAL_FUNCTION</coding>
+        <Special>
+          <data>0102</data>
+        </Special>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="special: more records follow">
+    <hex>0413393000001F</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT32</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>19</code>
+            <Standard/>
+          </vib>
+          <data>39300000</data>
+        </Fixed>
+      </records>
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>MAXIMUM</functionField>
+        <coding>SPECIAL_FUNCTION</coding>
+        <Special>
+          <data/>
+        </Special>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="special: global readout request">
+    <hex>7F</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>1</storageNumberLsb>
+        <functionField>ERROR</functionField>
+        <coding>SPECIAL_FUNCTION</coding>
+        <Special>
+          <data/>
+        </Special>
+      </records>
+    </MBusVariableData>
+  </testcase>
+
+  <testcase name="type G: 2025-12-31">
+    <hex>426C3F3C</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>1</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT16</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>108</code>
+            <Standard/>
+          </vib>
+          <data>3F3C</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+    <content>
+      <MBusDate xmlns="https://connectorio.org/pdk/mbus">
+        <yearLow>1</yearLow>
+        <day>31</day>
+        <yearHigh>3</yearHigh>
+        <month>12</month>
+      </MBusDate>
+    </content>
+  </testcase>
+
+  <testcase name="type F: 2025-12-31 23:59, summer time">
+    <hex>046D3BB73F3C</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT32</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>109</code>
+            <Standard/>
+          </vib>
+          <data>3BB73F3C</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+    <content>
+      <MBusDateTime xmlns="https://connectorio.org/pdk/mbus">
+        <invalid>false</invalid>
+        <reserved1>false</reserved1>
+        <minute>59</minute>
+        <summerTime>true</summerTime>
+        <hundredYear>1</hundredYear>
+        <hour>23</hour>
+        <dateValue>
+          <yearLow>1</yearLow>
+          <day>31</day>
+          <yearHigh>3</yearHigh>
+          <month>12</month>
+        </dateValue>
+      </MBusDateTime>
+    </content>
+  </testcase>
+
+  <testcase name="type F: invalid">
+    <hex>046D80200000</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT32</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>109</code>
+            <Standard/>
+          </vib>
+          <data>80200000</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+    <content>
+      <MBusDateTime xmlns="https://connectorio.org/pdk/mbus">
+        <invalid>true</invalid>
+        <reserved1>false</reserved1>
+        <minute>0</minute>
+        <summerTime>false</summerTime>
+        <hundredYear>1</hundredYear>
+        <hour>0</hour>
+        <dateValue>
+          <yearLow>0</yearLow>
+          <day>0</day>
+          <yearHigh>0</yearHigh>
+          <month>0</month>
+        </dateValue>
+      </MBusDateTime>
+    </content>
+  </testcase>
+
+  <testcase name="type J: 23:59:58">
+    <hex>036D3A3B17</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT24</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>109</code>
+            <Standard/>
+          </vib>
+          <data>3A3B17</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+    <content>
+      <MBusTime xmlns="https://connectorio.org/pdk/mbus">
+        <reserved1>0</reserved1>
+        <second>58</second>
+        <reserved2>0</reserved2>
+        <minute>59</minute>
+        <reserved3>0</reserved3>
+        <hour>23</hour>
+      </MBusTime>
+    </content>
+  </testcase>
+
+  <testcase name="type I: 2025-12-31 23:59:58, Wednesday, week 1">
+    <hex>066D3A3B773F3C01</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT48</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>109</code>
+            <Standard/>
+          </vib>
+          <data>3A3B773F3C01</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+    <content>
+      <MBusDateTimeSeconds xmlns="https://connectorio.org/pdk/mbus">
+        <leapYear>false</leapYear>
+        <summerTime>false</summerTime>
+        <second>58</second>
+        <invalid>false</invalid>
+        <deviationPositive>false</deviationPositive>
+        <minute>59</minute>
+        <dayOfWeek>3</dayOfWeek>
+        <hour>23</hour>
+        <dateValue>
+          <yearLow>1</yearLow>
+          <day>31</day>
+          <yearHigh>3</yearHigh>
+          <month>12</month>
+        </dateValue>
+        <deviationHours>0</deviationHours>
+        <week>1</week>
+      </MBusDateTimeSeconds>
+    </content>
+  </testcase>
+
+  <testcase name="type I: all bits set">
+    <hex>066DFFFFFFFFFFFF</hex>
+    <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+      <records>
+        <extension>false</extension>
+        <storageNumberLsb>0</storageNumberLsb>
+        <functionField>INSTANTANEOUS</functionField>
+        <coding>INT48</coding>
+        <Fixed>
+          <vib>
+            <extension>false</extension>
+            <code>109</code>
+            <Standard/>
+          </vib>
+          <data>FFFFFFFFFFFF</data>
+        </Fixed>
+      </records>
+    </MBusVariableData>
+    <content>
+      <MBusDateTimeSeconds xmlns="https://connectorio.org/pdk/mbus">
+        <leapYear>true</leapYear>
+        <summerTime>true</summerTime>
+        <second>63</second>
+        <invalid>true</invalid>
+        <deviationPositive>true</deviationPositive>
+        <minute>63</minute>
+        <dayOfWeek>7</dayOfWeek>
+        <hour>31</hour>
+        <dateValue>
+          <yearLow>7</yearLow>
+          <day>31</day>
+          <yearHigh>15</yearHigh>
+          <month>15</month>
+        </dateValue>
+        <deviationHours>3</deviationHours>
+        <week>63</week>
+      </MBusDateTimeSeconds>
+    </content>
+  </testcase>
+
+</testsuite>

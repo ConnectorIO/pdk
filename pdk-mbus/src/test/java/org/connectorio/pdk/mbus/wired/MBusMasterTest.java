@@ -189,6 +189,16 @@ class MBusMasterTest {
     }
 
     @Test
+    void responseWhichLooksLikeADamagedFormatIsRequestedAgain() throws Exception {
+        List<String> responses = new ArrayList<>(List.of("E5", SECOND.replace("68080572", "68080569"), SECOND));
+        assertFalse(responses.get(1).equals(SECOND));
+        MBusMaster master = master(request -> responses.remove(0));
+        assertEquals(MBusResult.OK, master.read(5, handler));
+        assertEquals(1, telegrams.size());
+        assertEquals(List.of("1040054516", "107B058016", "107B058016"), transport.written);
+    }
+
+    @Test
     void missingMeterDoesNotAffectOthers() throws Exception {
         MBusMaster master = master(request -> request.equals("1040054516") ? "E5" : request.equals("107B058016") ? SECOND : null);
         assertEquals(MBusResult.TIMEOUT, master.read(4, handler));

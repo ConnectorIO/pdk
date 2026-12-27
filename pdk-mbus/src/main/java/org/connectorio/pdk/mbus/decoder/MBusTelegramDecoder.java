@@ -222,11 +222,7 @@ public final class MBusTelegramDecoder {
             case FORMAT:
             case FORMAT_SHORT:
                 formatFrame.parse(buffer.wrap(data), data.length());
-                ByteSlice format = formatFrame.getFormat();
-                if (MBusFunctions.crc(format.array(), format.offset(), format.length()) != formatFrame.getFormatSignature()) {
-                    return MBusResult.MALFORMED;
-                }
-                formats.learn(format);
+                formats.learn(formatFrame.getFormat());
                 return MBusResult.INCOMPLETE;
             case COMPACT:
             case COMPACT_SHORT: {

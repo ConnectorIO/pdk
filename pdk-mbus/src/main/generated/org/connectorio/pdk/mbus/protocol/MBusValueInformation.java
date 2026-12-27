@@ -5,14 +5,15 @@ import org.connectorio.pdk.buffer.*;
 
 public final class MBusValueInformation implements Message {
 
+    public enum Case {
+        PLAIN_TEXT, STANDARD
+    }
+
     private boolean extension;
     private int code;
-    private MBusPlainTextUnit plainText;
-    private boolean hasPlainText;
-    private MBusValueInformationExtension vife;
-    private boolean hasVife;
-    private MBusPlainTextUnit trailingPlainText;
-    private boolean hasTrailingPlainText;
+    private Case currentCase;
+    private MBusValueInformationPlainText plainTextCase;
+    private MBusValueInformationStandard standardCase;
 
     public boolean isExtension() {
         return extension;
@@ -30,139 +31,111 @@ public final class MBusValueInformation implements Message {
         this.code = code;
     }
 
-    public boolean hasPlainText() {
-        return hasPlainText;
+    public Case getCase() {
+        return currentCase;
     }
 
     /**
-     * @return null if the field is not present
+     * @return null if this is not the current case
      */
-    public MBusPlainTextUnit getPlainText() {
-        return hasPlainText ? plainText : null;
+    public MBusValueInformationPlainText getPlainText() {
+        return currentCase == Case.PLAIN_TEXT ? plainTextCase : null;
     }
 
     /**
-     * Makes the field present.
+     * Changes the case, the fields have to be set afterwards.
      */
-    public MBusPlainTextUnit createPlainText() {
-        if (plainText == null) {
-            plainText = new MBusPlainTextUnit();
+    public MBusValueInformationPlainText selectPlainText() {
+        code = 0x7C;
+        return preparePlainText();
+    }
+
+    private MBusValueInformationPlainText preparePlainText() {
+        if (plainTextCase == null) {
+            plainTextCase = new MBusValueInformationPlainText(this);
         }
-        hasPlainText = true;
-        return plainText;
-    }
-
-    public void clearPlainText() {
-        hasPlainText = false;
-    }
-
-    public boolean hasVife() {
-        return hasVife;
+        currentCase = Case.PLAIN_TEXT;
+        return plainTextCase;
     }
 
     /**
-     * @return null if the field is not present
+     * @return null if this is not the current case
      */
-    public MBusValueInformationExtension getVife() {
-        return hasVife ? vife : null;
+    public MBusValueInformationStandard getStandard() {
+        return currentCase == Case.STANDARD ? standardCase : null;
     }
 
     /**
-     * Makes the field present.
+     * Changes the case, the fields have to be set afterwards.
      */
-    public MBusValueInformationExtension createVife() {
-        if (vife == null) {
-            vife = new MBusValueInformationExtension();
+    public MBusValueInformationStandard selectStandard() {
+        return prepareStandard();
+    }
+
+    private MBusValueInformationStandard prepareStandard() {
+        if (standardCase == null) {
+            standardCase = new MBusValueInformationStandard(this);
         }
-        hasVife = true;
-        return vife;
-    }
-
-    public void clearVife() {
-        hasVife = false;
-    }
-
-    public boolean hasTrailingPlainText() {
-        return hasTrailingPlainText;
-    }
-
-    /**
-     * @return null if the field is not present
-     */
-    public MBusPlainTextUnit getTrailingPlainText() {
-        return hasTrailingPlainText ? trailingPlainText : null;
-    }
-
-    /**
-     * Makes the field present.
-     */
-    public MBusPlainTextUnit createTrailingPlainText() {
-        if (trailingPlainText == null) {
-            trailingPlainText = new MBusPlainTextUnit();
-        }
-        hasTrailingPlainText = true;
-        return trailingPlainText;
-    }
-
-    public void clearTrailingPlainText() {
-        hasTrailingPlainText = false;
+        currentCase = Case.STANDARD;
+        return standardCase;
     }
 
     public void parse(ReadBuffer buffer) throws ParseException {
         extension = buffer.readBit();
         code = (int) buffer.readUnsigned(7);
-        hasPlainText = false;
-        if ((getCode() == 0x7C) && MBusFunctions.textFollows(isExtension(), buffer)) {
-            if (plainText == null) {
-                plainText = new MBusPlainTextUnit();
-            }
-            plainText.parse(buffer);
-            hasPlainText = true;
-        }
-        hasVife = false;
-        if (isExtension()) {
-            if (vife == null) {
-                vife = new MBusValueInformationExtension();
-            }
-            vife.parse(buffer);
-            hasVife = true;
-        }
-        hasTrailingPlainText = false;
-        if ((getCode() == 0x7C) && (getPlainText() == null)) {
-            if (trailingPlainText == null) {
-                trailingPlainText = new MBusPlainTextUnit();
-            }
-            trailingPlainText.parse(buffer);
-            hasTrailingPlainText = true;
+        if (getCode() == 0x7C) {
+            preparePlainText().parse(buffer);
+        } else {
+            prepareStandard().parse(buffer);
         }
     }
 
     @Override
     public void serialize(WriteBuffer buffer) {
         buffer.writeBit(extension);
+        if (code < 0 || code > 127) {
+            throw new IllegalStateException("MBusValueInformation.code: does not fit into 7 bits");
+        }
         buffer.writeUnsigned(7, code);
-        if (hasPlainText) {
-            plainText.serialize(buffer);
+        if (currentCase == null) {
+            throw new IllegalStateException("MBusValueInformation: no case is selected");
         }
-        if (hasVife) {
-            vife.serialize(buffer);
+        if (currentCase != findCase()) {
+            throw new IllegalStateException("MBusValueInformation: " + currentCase + " does not match code");
         }
-        if (hasTrailingPlainText) {
-            trailingPlainText.serialize(buffer);
+        switch (currentCase) {
+            case PLAIN_TEXT:
+                plainTextCase.serialize(buffer);
+                break;
+            case STANDARD:
+                standardCase.serialize(buffer);
+                break;
         }
+    }
+
+    /**
+     * @return case which belongs to the fields, null if there is none
+     */
+    private Case findCase() {
+        if (getCode() == 0x7C) {
+            return Case.PLAIN_TEXT;
+        }
+        return Case.STANDARD;
     }
 
     @Override
     public int lengthInBits() {
         int result = 8;
-        if (hasPlainText) {
-            result += plainText.lengthInBits();
+        if (currentCase == null) {
+            throw new IllegalStateException("MBusValueInformation: no case is selected");
         }
-        if (hasVife) {
-            result += vife.lengthInBits();
-        }
-        if (hasTrailingPlainText) {
-            result += trailingPlainText.lengthInBits();
+        switch (currentCase) {
+            case PLAIN_TEXT:
+                result += plainTextCase.lengthInBits();
+                break;
+            case STANDARD:
+                result += standardCase.lengthInBits();
+                break;
         }
         return result;
     }
@@ -179,23 +152,22 @@ public final class MBusValueInformation implements Message {
     void copyFrom(MBusValueInformation other) {
         extension = other.extension;
         code = other.code;
-        hasPlainText = other.hasPlainText;
-        if (hasPlainText) {
-            createPlainText().copyFrom(other.plainText);
-        }
-        hasVife = other.hasVife;
-        if (hasVife) {
-            createVife().copyFrom(other.vife);
-        }
-        hasTrailingPlainText = other.hasTrailingPlainText;
-        if (hasTrailingPlainText) {
-            createTrailingPlainText().copyFrom(other.trailingPlainText);
+        currentCase = other.currentCase;
+        if (currentCase != null) {
+            switch (currentCase) {
+                case PLAIN_TEXT:
+                    preparePlainText().copyFrom(other.plainTextCase);
+                    break;
+                case STANDARD:
+                    prepareStandard().copyFrom(other.standardCase);
+                    break;
+            }
         }
     }
 
     @Override
     public String toString() {
-        return "MBusValueInformation{" + "extension=" + isExtension() + ", " + "code=" + getCode() + ", " + "plainText=" + getPlainText() + ", " + "vife=" + getVife() + ", " + "trailingPlainText=" + getTrailingPlainText() + "}";
+        return "MBusValueInformation{" + "extension=" + isExtension() + ", " + "code=" + getCode() + ", " + "content=" + (currentCase == Case.STANDARD ? standardCase : currentCase == Case.PLAIN_TEXT ? plainTextCase : null) + "}";
     }
 
 }

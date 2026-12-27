@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<testsuite xmlns="https://connectorio.org/pdk/testsuite">
+
+  <testcase name="measurement">
+    <hex>CAFE 51 000E 02 FFE7 3FC00000 1234</hex>
+    <SampleMessage xmlns="https://connectorio.org/pdk/sample">
+      <version>5</version>
+      <urgent>true</urgent>
+      <kind>MEASUREMENT</kind>
+      <body>
+        <Measurement>
+          <offset>-2</offset>
+          <channel>7</channel>
+          <value>1.5</value>
+        </Measurement>
+      </body>
+      <sequence>4660</sequence>
+    </SampleMessage>
+  </testcase>
+
+  <testcase name="group">
+    <hex>CAFE 10 000F 03 02 0001 FEFF 8000 0100</hex>
+    <SampleMessage xmlns="https://connectorio.org/pdk/sample">
+      <version>1</version>
+      <urgent>false</urgent>
+      <kind>GROUP</kind>
+      <body>
+        <Group>
+          <points>
+            <x>1</x>
+            <y>-2</y>
+          </points>
+          <points>
+            <x>-32768</x>
+            <y>1</y>
+          </points>
+        </Group>
+      </body>
+    </SampleMessage>
+  </testcase>
+
+  <!-- A made up example of bytes with a meaning of their own -->
+  <testcase name="text">
+    <hex>CAFE 10 000B 01 04 0001feff</hex>
+    <SampleMessage xmlns="https://connectorio.org/pdk/sample">
+      <version>1</version>
+      <urgent>false</urgent>
+      <kind>TEXT</kind>
+      <body>
+        <Text>
+          <content>0001feff</content>
+        </Text>
+      </body>
+    </SampleMessage>
+    <content>
+      <SamplePoint xmlns="https://connectorio.org/pdk/sample">
+        <x>1</x>
+        <y>-2</y>
+      </SamplePoint>
+    </content>
+  </testcase>
+
+  <testcase name="block with a factor">
+    <hex>26 22 0103 FE</hex>
+    <SampleBlock xmlns="https://connectorio.org/pdk/sample">
+      <size>2</size>
+      <code>2</code>
+      <content>0103</content>
+      <factor>-2</factor>
+      <remainder/>
+    </SampleBlock>
+  </testcase>
+
+  <testcase name="block with a unit which is not defined">
+    <hex>24 1F 05 AABB</hex>
+    <SampleBlock xmlns="https://connectorio.org/pdk/sample">
+      <size>1</size>
+      <code>15</code>
+      <content>05</content>
+      <remainder>AABB</remainder>
+    </SampleBlock>
+  </testcase>
+
+</testsuite>

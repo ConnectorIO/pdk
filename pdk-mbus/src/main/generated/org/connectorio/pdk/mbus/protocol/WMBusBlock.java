@@ -18,7 +18,8 @@ public final class WMBusBlock implements Message {
         buffer.byteOrder(ByteOrder.BIG_ENDIAN);
         int dataStart = buffer.arrayPosition();
         buffer.readBytes((int) blockLength, data);
-        if (buffer.readUnsigned(16) != MBusFunctions.crc(buffer.array(), dataStart, buffer.arrayPosition() - 2 - dataStart)) {
+        int dataEnd = buffer.arrayPosition();
+        if (buffer.readUnsigned(16) != MBusFunctions.crc(buffer.array(), dataStart, dataEnd - dataStart)) {
             throw ParseException.Reason.CHECKSUM_MISMATCH.exception();
         }
         buffer.byteOrder(outerByteOrder);
@@ -30,7 +31,8 @@ public final class WMBusBlock implements Message {
         buffer.byteOrder(ByteOrder.BIG_ENDIAN);
         int dataStart = buffer.bytePosition();
         buffer.writeBytes(data);
-        buffer.writeUnsigned(16, MBusFunctions.crc(buffer.array(), dataStart, buffer.bytePosition() - dataStart));
+        int dataEnd = buffer.bytePosition();
+        buffer.writeUnsigned(16, MBusFunctions.crc(buffer.array(), dataStart, dataEnd - dataStart));
         buffer.byteOrder(outerByteOrder);
     }
 

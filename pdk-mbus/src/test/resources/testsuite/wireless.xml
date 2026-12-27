@@ -1,0 +1,731 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<testsuite xmlns="https://connectorio.org/pdk/testsuite">
+
+  <testcase name="SND-NR without CRC">
+    <hex>10442D2C785634121B1678041339300000</hex>
+    <WMBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <control>68</control>
+      <address>
+        <manufacturer>11309</manufacturer>
+        <identificationNumber>305419896</identificationNumber>
+        <version>27</version>
+        <deviceType>22</deviceType>
+      </address>
+      <userData>
+        <controlInformation>120</controlInformation>
+        <NoHeader>
+          <data>041339300000</data>
+        </NoHeader>
+      </userData>
+    </WMBusFrame>
+    <content>
+      <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+        <records>
+          <extension>false</extension>
+          <storageNumberLsb>0</storageNumberLsb>
+          <functionField>INSTANTANEOUS</functionField>
+          <coding>INT32</coding>
+          <Fixed>
+            <vib>
+              <extension>false</extension>
+              <code>19</code>
+              <Standard/>
+            </vib>
+            <data>39300000</data>
+          </Fixed>
+        </records>
+      </MBusVariableData>
+    </content>
+  </testcase>
+
+  <testcase name="RSP-UD without CRC">
+    <hex>14082D2C785634121B167A2A000000041339300000</hex>
+    <WMBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <control>8</control>
+      <address>
+        <manufacturer>11309</manufacturer>
+        <identificationNumber>305419896</identificationNumber>
+        <version>27</version>
+        <deviceType>22</deviceType>
+      </address>
+      <userData>
+        <controlInformation>122</controlInformation>
+        <ShortHeader>
+          <header>
+            <accessNumber>42</accessNumber>
+            <status>0</status>
+            <configuration>
+              <encryptedLength>0</encryptedLength>
+              <flags>0</flags>
+              <securityMode>0</securityMode>
+            </configuration>
+          </header>
+          <data>041339300000</data>
+        </ShortHeader>
+      </userData>
+    </WMBusFrame>
+    <content>
+      <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+        <records>
+          <extension>false</extension>
+          <storageNumberLsb>0</storageNumberLsb>
+          <functionField>INSTANTANEOUS</functionField>
+          <coding>INT32</coding>
+          <Fixed>
+            <vib>
+              <extension>false</extension>
+              <code>19</code>
+              <Standard/>
+            </vib>
+            <data>39300000</data>
+          </Fixed>
+        </records>
+      </MBusVariableData>
+    </content>
+  </testcase>
+
+  <testcase name="longest frame without CRC">
+    <hex>FF442D2C785634121B16780FA5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5</hex>
+    <WMBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <control>68</control>
+      <address>
+        <manufacturer>11309</manufacturer>
+        <identificationNumber>305419896</identificationNumber>
+        <version>27</version>
+        <deviceType>22</deviceType>
+      </address>
+      <userData>
+        <controlInformation>120</controlInformation>
+        <NoHeader>
+          <data>0FA5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5</data>
+        </NoHeader>
+      </userData>
+    </WMBusFrame>
+    <content>
+      <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+        <records>
+          <extension>false</extension>
+          <storageNumberLsb>0</storageNumberLsb>
+          <functionField>INSTANTANEOUS</functionField>
+          <coding>SPECIAL_FUNCTION</coding>
+          <Special>
+            <data>A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5</data>
+          </Special>
+        </records>
+      </MBusVariableData>
+    </content>
+  </testcase>
+
+  <testcase name="OMS security profile A, format A">
+    <hex>2E44931578563412330333637A2A0020255923C95AAA26D1B2E7493BC2AD013EC4A6F6D3529B520EDFF0EA6DEFC955B29D6D69EBF3EC8A</hex>
+    <WMBusFrameFormatA xmlns="https://connectorio.org/pdk/mbus">
+      <header>
+        <frameLength>46</frameLength>
+        <data>449315785634123303</data>
+      </header>
+      <blocks>
+        <data>7A2A0020255923C95AAA26D1B2E7493B</data>
+      </blocks>
+      <blocks>
+        <data>013EC4A6F6D3529B520EDFF0EA6DEFC9</data>
+      </blocks>
+      <blocks>
+        <data>9D6D69EBF3</data>
+      </blocks>
+    </WMBusFrameFormatA>
+  </testcase>
+
+  <testcase name="OMS security profile A, without CRC">
+    <hex>2E4493157856341233037A2A0020255923C95AAA26D1B2E7493B013EC4A6F6D3529B520EDFF0EA6DEFC99D6D69EBF3</hex>
+    <WMBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <control>68</control>
+      <address>
+        <manufacturer>5523</manufacturer>
+        <identificationNumber>305419896</identificationNumber>
+        <version>51</version>
+        <deviceType>3</deviceType>
+      </address>
+      <userData>
+        <controlInformation>122</controlInformation>
+        <ShortHeader>
+          <header>
+            <accessNumber>42</accessNumber>
+            <status>0</status>
+            <configuration>
+              <encryptedLength>32</encryptedLength>
+              <flags>1</flags>
+              <securityMode>5</securityMode>
+            </configuration>
+          </header>
+          <data>5923C95AAA26D1B2E7493B013EC4A6F6D3529B520EDFF0EA6DEFC99D6D69EBF3</data>
+        </ShortHeader>
+      </userData>
+    </WMBusFrame>
+  </testcase>
+
+  <testcase name="OMS security profile B, format A">
+    <hex>434493157856341233037AC98C2075900F002C25B30A000021924D4FBA372FB66E017A75002007109058475F4BC9D1281DF878B80A1B0F98B629024AAC7279429398BFC549233C0140829B93BAA1</hex>
+    <WMBusFrameFormatA xmlns="https://connectorio.org/pdk/mbus">
+      <header>
+        <frameLength>67</frameLength>
+        <data>449315785634123303</data>
+      </header>
+      <blocks>
+        <data>8C2075900F002C25B30A000021924D4F</data>
+      </blocks>
+      <blocks>
+        <data>2FB66E017A75002007109058475F4BC9</data>
+      </blocks>
+      <blocks>
+        <data>1DF878B80A1B0F98B629024AAC727942</data>
+      </blocks>
+      <blocks>
+        <data>BFC549233C0140829B93</data>
+      </blocks>
+    </WMBusFrameFormatA>
+  </testcase>
+
+  <testcase name="OMS security profile B, without CRC">
+    <hex>434493157856341233038C2075900F002C25B30A000021924D4F2FB66E017A75002007109058475F4BC91DF878B80A1B0F98B629024AAC727942BFC549233C0140829B93</hex>
+    <WMBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <control>68</control>
+      <address>
+        <manufacturer>5523</manufacturer>
+        <identificationNumber>305419896</identificationNumber>
+        <version>51</version>
+        <deviceType>3</deviceType>
+      </address>
+      <userData>
+        <controlInformation>140</controlInformation>
+        <ExtendedLinkLayerShort>
+          <communicationControl>
+            <bidirectional>false</bidirectional>
+            <responseDelay>false</responseDelay>
+            <synchronous>true</synchronous>
+            <hopCount>false</hopCount>
+            <priority>false</priority>
+            <accessibility>false</accessibility>
+            <repeatedAccess>false</repeatedAccess>
+            <reserved1>false</reserved1>
+          </communicationControl>
+          <accessNumber>117</accessNumber>
+          <payload>
+            <controlInformation>144</controlInformation>
+            <AuthenticationFragmentation>
+              <header>
+                <fragmentId>0</fragmentId>
+                <reserved1>false</reserved1>
+                <moreFragments>false</moreFragments>
+                <messageControlPresent>true</messageControlPresent>
+                <messageLengthPresent>false</messageLengthPresent>
+                <messageCounterPresent>true</messageCounterPresent>
+                <macPresent>true</macPresent>
+                <keyInformationPresent>false</keyInformationPresent>
+                <reserved2>false</reserved2>
+                <messageControl>37</messageControl>
+                <messageCounter>2739</messageCounter>
+                <mac>21924D4F2FB66E01</mac>
+              </header>
+              <data>7A75002007109058475F4BC91DF878B80A1B0F98B629024AAC727942BFC549233C0140829B93</data>
+            </AuthenticationFragmentation>
+          </payload>
+        </ExtendedLinkLayerShort>
+      </userData>
+    </WMBusFrame>
+  </testcase>
+
+  <testcase name="OMS security profile D, format A">
+    <hex>30449315785634123303B56B8C20757A7500112A1001B30A0000C882C518038E223BBC1091CEB8C0A1009D388A5A5E96F7883A5B5A7FD684D8</hex>
+    <WMBusFrameFormatA xmlns="https://connectorio.org/pdk/mbus">
+      <header>
+        <frameLength>48</frameLength>
+        <data>449315785634123303</data>
+      </header>
+      <blocks>
+        <data>8C20757A7500112A1001B30A0000C882</data>
+      </blocks>
+      <blocks>
+        <data>038E223BBC1091CEB8C0A1009D388A5A</data>
+      </blocks>
+      <blocks>
+        <data>F7883A5B5A7FD6</data>
+      </blocks>
+    </WMBusFrameFormatA>
+  </testcase>
+
+  <testcase name="OMS security profile D, without CRC">
+    <hex>304493157856341233038C20757A7500112A1001B30A0000C882038E223BBC1091CEB8C0A1009D388A5AF7883A5B5A7FD6</hex>
+    <WMBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <control>68</control>
+      <address>
+        <manufacturer>5523</manufacturer>
+        <identificationNumber>305419896</identificationNumber>
+        <version>51</version>
+        <deviceType>3</deviceType>
+      </address>
+      <userData>
+        <controlInformation>140</controlInformation>
+        <ExtendedLinkLayerShort>
+          <communicationControl>
+            <bidirectional>false</bidirectional>
+            <responseDelay>false</responseDelay>
+            <synchronous>true</synchronous>
+            <hopCount>false</hopCount>
+            <priority>false</priority>
+            <accessibility>false</accessibility>
+            <repeatedAccess>false</repeatedAccess>
+            <reserved1>false</reserved1>
+          </communicationControl>
+          <accessNumber>117</accessNumber>
+          <payload>
+            <controlInformation>122</controlInformation>
+            <ShortHeader>
+              <header>
+                <accessNumber>117</accessNumber>
+                <status>0</status>
+                <configuration>
+                  <encryptedLength>17</encryptedLength>
+                  <flags>1</flags>
+                  <securityMode>10</securityMode>
+                  <extension>16</extension>
+                  <extension2>1</extension2>
+                  <messageCounter>2739</messageCounter>
+                </configuration>
+              </header>
+              <data>C882038E223BBC1091CEB8C0A1009D388A5AF7883A5B5A7FD6</data>
+            </ShortHeader>
+          </payload>
+        </ExtendedLinkLayerShort>
+      </userData>
+    </WMBusFrame>
+  </testcase>
+
+  <testcase name="OMS fragment 1 of 3, format A">
+    <hex>3908496A78563412010714648E80113A63665544330A319009017865D438B30A000056007A050050071030539A7C63ABDB1CBCA6D43CB02D762A1E1626FEEF0E8E95</hex>
+    <WMBusFrameFormatA xmlns="https://connectorio.org/pdk/mbus">
+      <header>
+        <frameLength>57</frameLength>
+        <data>08496A785634120107</data>
+      </header>
+      <blocks>
+        <data>8E80113A63665544330A319009017865</data>
+      </blocks>
+      <blocks>
+        <data>B30A000056007A050050071030539A7C</data>
+      </blocks>
+      <blocks>
+        <data>DB1CBCA6D43CB02D762A1E1626FEEF0E</data>
+      </blocks>
+    </WMBusFrameFormatA>
+  </testcase>
+
+  <testcase name="OMS fragment 1 of 3, without CRC">
+    <hex>3908496A7856341201078E80113A63665544330A319009017865B30A000056007A050050071030539A7CDB1CBCA6D43CB02D762A1E1626FEEF0E</hex>
+    <WMBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <control>8</control>
+      <address>
+        <manufacturer>27209</manufacturer>
+        <identificationNumber>305419896</identificationNumber>
+        <version>1</version>
+        <deviceType>7</deviceType>
+      </address>
+      <userData>
+        <controlInformation>142</controlInformation>
+        <ExtendedLinkLayerAddress>
+          <communicationControl>
+            <bidirectional>true</bidirectional>
+            <responseDelay>false</responseDelay>
+            <synchronous>false</synchronous>
+            <hopCount>false</hopCount>
+            <priority>false</priority>
+            <accessibility>false</accessibility>
+            <repeatedAccess>false</repeatedAccess>
+            <reserved1>false</reserved1>
+          </communicationControl>
+          <accessNumber>17</accessNumber>
+          <address>
+            <manufacturer>25402</manufacturer>
+            <identificationNumber>860116326</identificationNumber>
+            <version>10</version>
+            <deviceType>49</deviceType>
+          </address>
+          <payload>
+            <controlInformation>144</controlInformation>
+            <AuthenticationFragmentation>
+              <header>
+                <fragmentId>1</fragmentId>
+                <reserved1>false</reserved1>
+                <moreFragments>true</moreFragments>
+                <messageControlPresent>true</messageControlPresent>
+                <messageLengthPresent>true</messageLengthPresent>
+                <messageCounterPresent>true</messageCounterPresent>
+                <macPresent>false</macPresent>
+                <keyInformationPresent>false</keyInformationPresent>
+                <reserved2>false</reserved2>
+                <messageControl>101</messageControl>
+                <messageCounter>2739</messageCounter>
+                <mac/>
+                <messageLength>86</messageLength>
+              </header>
+              <data>7A050050071030539A7CDB1CBCA6D43CB02D762A1E1626FEEF0E</data>
+            </AuthenticationFragmentation>
+          </payload>
+        </ExtendedLinkLayerAddress>
+      </userData>
+    </WMBusFrame>
+  </testcase>
+
+  <testcase name="OMS fragment 2 of 3, format A">
+    <hex>3908496A78563412010714648E80123A63665544330A3190020240C4E9B390278E41A48BAD1438BDE38D4D116630215F5DEFF6392B6BE31A9FC812757BE805B4B186</hex>
+    <WMBusFrameFormatA xmlns="https://connectorio.org/pdk/mbus">
+      <header>
+        <frameLength>57</frameLength>
+        <data>08496A785634120107</data>
+      </header>
+      <blocks>
+        <data>8E80123A63665544330A3190020240C4</data>
+      </blocks>
+      <blocks>
+        <data>90278E41A48BAD1438BDE38D4D116630</data>
+      </blocks>
+      <blocks>
+        <data>5DEFF6392B6BE31A9FC812757BE805B4</data>
+      </blocks>
+    </WMBusFrameFormatA>
+  </testcase>
+
+  <testcase name="OMS fragment 2 of 3, without CRC">
+    <hex>3908496A7856341201078E80123A63665544330A3190020240C490278E41A48BAD1438BDE38D4D1166305DEFF6392B6BE31A9FC812757BE805B4</hex>
+    <WMBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <control>8</control>
+      <address>
+        <manufacturer>27209</manufacturer>
+        <identificationNumber>305419896</identificationNumber>
+        <version>1</version>
+        <deviceType>7</deviceType>
+      </address>
+      <userData>
+        <controlInformation>142</controlInformation>
+        <ExtendedLinkLayerAddress>
+          <communicationControl>
+            <bidirectional>true</bidirectional>
+            <responseDelay>false</responseDelay>
+            <synchronous>false</synchronous>
+            <hopCount>false</hopCount>
+            <priority>false</priority>
+            <accessibility>false</accessibility>
+            <repeatedAccess>false</repeatedAccess>
+            <reserved1>false</reserved1>
+          </communicationControl>
+          <accessNumber>18</accessNumber>
+          <address>
+            <manufacturer>25402</manufacturer>
+            <identificationNumber>860116326</identificationNumber>
+            <version>10</version>
+            <deviceType>49</deviceType>
+          </address>
+          <payload>
+            <controlInformation>144</controlInformation>
+            <AuthenticationFragmentation>
+              <header>
+                <fragmentId>2</fragmentId>
+                <reserved1>false</reserved1>
+                <moreFragments>true</moreFragments>
+                <messageControlPresent>false</messageControlPresent>
+                <messageLengthPresent>false</messageLengthPresent>
+                <messageCounterPresent>false</messageCounterPresent>
+                <macPresent>false</macPresent>
+                <keyInformationPresent>false</keyInformationPresent>
+                <reserved2>false</reserved2>
+                <mac/>
+              </header>
+              <data>C490278E41A48BAD1438BDE38D4D1166305DEFF6392B6BE31A9FC812757BE805B4</data>
+            </AuthenticationFragmentation>
+          </payload>
+        </ExtendedLinkLayerAddress>
+      </userData>
+    </WMBusFrame>
+  </testcase>
+
+  <testcase name="OMS fragment 3 of 3, format A">
+    <hex>3B08496A78563412010763428E80133A63665544330A31900A0304BE41AF47ED4C9CC11A7806CC3E0457C725B4B2CD8C9BE7FEF078777187CCEF8E2AF51CC7299583EF7AC7F2</hex>
+    <WMBusFrameFormatA xmlns="https://connectorio.org/pdk/mbus">
+      <header>
+        <frameLength>59</frameLength>
+        <data>08496A785634120107</data>
+      </header>
+      <blocks>
+        <data>8E80133A63665544330A31900A0304BE</data>
+      </blocks>
+      <blocks>
+        <data>47ED4C9CC11A7806CC3E0457C725B4B2</data>
+      </blocks>
+      <blocks>
+        <data>9BE7FEF078777187CCEF8E2AF51CC729</data>
+      </blocks>
+      <blocks>
+        <data>EF7A</data>
+      </blocks>
+    </WMBusFrameFormatA>
+  </testcase>
+
+  <testcase name="OMS fragment 3 of 3, without CRC">
+    <hex>3B08496A7856341201078E80133A63665544330A31900A0304BE47ED4C9CC11A7806CC3E0457C725B4B29BE7FEF078777187CCEF8E2AF51CC729EF7A</hex>
+    <WMBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <control>8</control>
+      <address>
+        <manufacturer>27209</manufacturer>
+        <identificationNumber>305419896</identificationNumber>
+        <version>1</version>
+        <deviceType>7</deviceType>
+      </address>
+      <userData>
+        <controlInformation>142</controlInformation>
+        <ExtendedLinkLayerAddress>
+          <communicationControl>
+            <bidirectional>true</bidirectional>
+            <responseDelay>false</responseDelay>
+            <synchronous>false</synchronous>
+            <hopCount>false</hopCount>
+            <priority>false</priority>
+            <accessibility>false</accessibility>
+            <repeatedAccess>false</repeatedAccess>
+            <reserved1>false</reserved1>
+          </communicationControl>
+          <accessNumber>19</accessNumber>
+          <address>
+            <manufacturer>25402</manufacturer>
+            <identificationNumber>860116326</identificationNumber>
+            <version>10</version>
+            <deviceType>49</deviceType>
+          </address>
+          <payload>
+            <controlInformation>144</controlInformation>
+            <AuthenticationFragmentation>
+              <header>
+                <fragmentId>3</fragmentId>
+                <reserved1>false</reserved1>
+                <moreFragments>false</moreFragments>
+                <messageControlPresent>false</messageControlPresent>
+                <messageLengthPresent>false</messageLengthPresent>
+                <messageCounterPresent>false</messageCounterPresent>
+                <macPresent>true</macPresent>
+                <keyInformationPresent>false</keyInformationPresent>
+                <reserved2>false</reserved2>
+                <mac>BE47ED4C9CC11A78</mac>
+              </header>
+              <data>06CC3E0457C725B4B29BE7FEF078777187CCEF8E2AF51CC729EF7A</data>
+            </AuthenticationFragmentation>
+          </payload>
+        </ExtendedLinkLayerAddress>
+      </userData>
+    </WMBusFrame>
+  </testcase>
+
+  <testcase name="MULTICAL 21, format B">
+    <hex>23442D2C454571631B168D206A31FB7C2039A379604B90BDFCBE8DD8CB18CE77DC414D9C</hex>
+    <WMBusFrameFormatB xmlns="https://connectorio.org/pdk/mbus">
+      <frameLength>35</frameLength>
+      <data>442D2C454571631B168D206A31FB7C2039A379604B90BDFCBE8DD8CB18CE77DC41</data>
+    </WMBusFrameFormatB>
+  </testcase>
+
+  <testcase name="MULTICAL 21, without CRC">
+    <hex>21442D2C454571631B168D206A31FB7C2039A379604B90BDFCBE8DD8CB18CE77DC41</hex>
+    <WMBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <control>68</control>
+      <address>
+        <manufacturer>11309</manufacturer>
+        <identificationNumber>1668367685</identificationNumber>
+        <version>27</version>
+        <deviceType>22</deviceType>
+      </address>
+      <userData>
+        <controlInformation>141</controlInformation>
+        <ExtendedLinkLayerSession>
+          <communicationControl>
+            <bidirectional>false</bidirectional>
+            <responseDelay>false</responseDelay>
+            <synchronous>true</synchronous>
+            <hopCount>false</hopCount>
+            <priority>false</priority>
+            <accessibility>false</accessibility>
+            <repeatedAccess>false</repeatedAccess>
+            <reserved1>false</reserved1>
+          </communicationControl>
+          <accessNumber>106</accessNumber>
+          <sessionNumber>
+            <value>545061681</value>
+          </sessionNumber>
+          <data>39A379604B90BDFCBE8DD8CB18CE77DC41</data>
+        </ExtendedLinkLayerSession>
+      </userData>
+    </WMBusFrame>
+  </testcase>
+
+  <testcase name="format A, 0 bytes after the first block">
+    <hex>09442D2C785634121B16F472</hex>
+    <WMBusFrameFormatA xmlns="https://connectorio.org/pdk/mbus">
+      <header>
+        <frameLength>9</frameLength>
+        <data>442D2C785634121B16</data>
+      </header>
+    </WMBusFrameFormatA>
+  </testcase>
+
+  <testcase name="format A, 1 bytes after the first block">
+    <hex>0A442D2C785634121B16B8C7789BE0</hex>
+    <WMBusFrameFormatA xmlns="https://connectorio.org/pdk/mbus">
+      <header>
+        <frameLength>10</frameLength>
+        <data>442D2C785634121B16</data>
+      </header>
+      <blocks>
+        <data>78</data>
+      </blocks>
+    </WMBusFrameFormatA>
+  </testcase>
+
+  <testcase name="format A, 16 bytes after the first block">
+    <hex>19442D2C785634121B160AED780F5A5A5A5A5A5A5A5A5A5A5A5A5A5ADBEE</hex>
+    <WMBusFrameFormatA xmlns="https://connectorio.org/pdk/mbus">
+      <header>
+        <frameLength>25</frameLength>
+        <data>442D2C785634121B16</data>
+      </header>
+      <blocks>
+        <data>780F5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+    </WMBusFrameFormatA>
+  </testcase>
+
+  <testcase name="format A, 17 bytes after the first block">
+    <hex>1A442D2C785634121B164658780F5A5A5A5A5A5A5A5A5A5A5A5A5A5ADBEE5AFFB1</hex>
+    <WMBusFrameFormatA xmlns="https://connectorio.org/pdk/mbus">
+      <header>
+        <frameLength>26</frameLength>
+        <data>442D2C785634121B16</data>
+      </header>
+      <blocks>
+        <data>780F5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A</data>
+      </blocks>
+    </WMBusFrameFormatA>
+  </testcase>
+
+  <testcase name="format A, 32 bytes after the first block">
+    <hex>29442D2C785634121B163429780F5A5A5A5A5A5A5A5A5A5A5A5A5A5ADBEE5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E</hex>
+    <WMBusFrameFormatA xmlns="https://connectorio.org/pdk/mbus">
+      <header>
+        <frameLength>41</frameLength>
+        <data>442D2C785634121B16</data>
+      </header>
+      <blocks>
+        <data>780F5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+    </WMBusFrameFormatA>
+  </testcase>
+
+  <testcase name="format A, 246 bytes after the first block">
+    <hex>FF442D2C785634121B16A8CC780F5A5A5A5A5A5A5A5A5A5A5A5A5A5ADBEE5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A932E5A5A5A5A5A5A7B6A</hex>
+    <WMBusFrameFormatA xmlns="https://connectorio.org/pdk/mbus">
+      <header>
+        <frameLength>255</frameLength>
+        <data>442D2C785634121B16</data>
+      </header>
+      <blocks>
+        <data>780F5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </blocks>
+      <blocks>
+        <data>5A5A5A5A5A5A</data>
+      </blocks>
+    </WMBusFrameFormatA>
+  </testcase>
+
+  <testcase name="format B, 1 bytes after the address">
+    <hex>0C442D2C785634121B16784656</hex>
+    <WMBusFrameFormatB xmlns="https://connectorio.org/pdk/mbus">
+      <frameLength>12</frameLength>
+      <data>442D2C785634121B1678</data>
+    </WMBusFrameFormatB>
+  </testcase>
+
+  <testcase name="format B, 116 bytes after the address">
+    <hex>7F442D2C785634121B16780F5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A8400</hex>
+    <WMBusFrameFormatB xmlns="https://connectorio.org/pdk/mbus">
+      <frameLength>127</frameLength>
+      <data>442D2C785634121B16780F5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+    </WMBusFrameFormatB>
+  </testcase>
+
+  <testcase name="format B, 117 bytes after the address">
+    <hex>82442D2C785634121B16780F5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A1DFB5AFFB1</hex>
+    <WMBusFrameFormatB xmlns="https://connectorio.org/pdk/mbus">
+      <frameLength>130</frameLength>
+      <data>442D2C785634121B16780F5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      <block3>
+        <data>5A</data>
+      </block3>
+    </WMBusFrameFormatB>
+  </testcase>
+
+  <testcase name="format B, 242 bytes after the address">
+    <hex>FF442D2C785634121B16780F5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A2D8C5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A6912</hex>
+    <WMBusFrameFormatB xmlns="https://connectorio.org/pdk/mbus">
+      <frameLength>255</frameLength>
+      <data>442D2C785634121B16780F5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      <block3>
+        <data>5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A</data>
+      </block3>
+    </WMBusFrameFormatB>
+  </testcase>
+
+</testsuite>

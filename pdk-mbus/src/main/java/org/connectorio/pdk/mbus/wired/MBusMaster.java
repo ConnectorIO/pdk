@@ -342,7 +342,8 @@ public final class MBusMaster implements Closeable {
             try {
                 response.parse(readBuffer.wrap(received, 0, needed));
             } catch (ParseException e) {
-                if (e.getReason() == ParseException.Reason.CHECKSUM_MISMATCH) {
+                // Checksums inside of the frame are verified first, a disturbed byte is noticed by them as well
+                if (e.getReason() == ParseException.Reason.CHECKSUM_MISMATCH || e.getReason() == ParseException.Reason.VALIDATION_FAILED) {
                     disturbed = true;
                     continue;
                 }

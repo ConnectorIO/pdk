@@ -56,9 +56,21 @@ public final class MBusLinkAddress implements Message {
     public void serialize(WriteBuffer buffer) {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
+        if (manufacturer < 0 || manufacturer > 65535) {
+            throw new IllegalStateException("MBusLinkAddress.manufacturer: does not fit into 16 bits");
+        }
         buffer.writeUnsigned(16, manufacturer);
+        if (identificationNumber < 0 || identificationNumber > 4294967295L) {
+            throw new IllegalStateException("MBusLinkAddress.identificationNumber: does not fit into 32 bits");
+        }
         buffer.writeUnsigned(32, identificationNumber);
+        if (version < 0 || version > 255) {
+            throw new IllegalStateException("MBusLinkAddress.version: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, version);
+        if (deviceType < 0 || deviceType > 255) {
+            throw new IllegalStateException("MBusLinkAddress.deviceType: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, deviceType);
         buffer.byteOrder(outerByteOrder);
     }

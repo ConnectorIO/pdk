@@ -3,7 +3,6 @@ package org.connectorio.pdk.mbus.protocol;
 
 import org.connectorio.pdk.buffer.ParseException;
 import org.connectorio.pdk.buffer.ReadBuffer;
-import org.connectorio.pdk.buffer.WriteBuffer;
 
 /**
  * Functions called by generated classes, see STATIC_CALL in mspec files.
@@ -12,9 +11,6 @@ public final class MBusFunctions {
 
     private static final int POLYNOMIAL = 0x3D65;
     private static final int[] CRC_TABLE = new int[256];
-
-    // Large enough for everything that fits into a single frame
-    private static final ThreadLocal<WriteBuffer> SCRATCH = ThreadLocal.withInitial(() -> new WriteBuffer(512));
 
     static {
         for (int i = 0; i < CRC_TABLE.length; i++) {
@@ -29,33 +25,11 @@ public final class MBusFunctions {
     private MBusFunctions() {
     }
 
-    static boolean finished(ReadBuffer buffer) {
-        return buffer.remainingBytes() == 0;
-    }
-
-    static MBusHeaderType headerType(int controlInformation) {
-        MBusControlInformation known = MBusControlInformation.of(controlInformation);
-        return known == null ? MBusHeaderType.NONE : known.getHeaderType();
-    }
-
     /**
-     * Only the "manufacturer specific" DIFs are followed by data, which reaches up to the end of the telegram.
+     * Tells whether a length and as many printable characters follow. A plain text unit can be located in front of or
+     * behind the extensions (VIFE) of its VIF, and only the content allows to tell these cases apart.
      */
-    static int specialLength(boolean extension, int storageNumber, MBusFunction function, ReadBuffer buffer) {
-        if (extension || storageNumber != 0 || function != MBusFunction.INSTANTANEOUS && function != MBusFunction.MAXIMUM) {
-            return 0;
-        }
-        return buffer.remainingBytes();
-    }
-
-    /**
-     * Tells whether the text of a plain text VIF starts at the current position. If there are extensions (VIFE) the text
-     * can be located in front of or behind them. It is assumed to be in front if it consists of printable characters.
-     */
-    static boolean textFollows(boolean extension, ReadBuffer buffer) throws ParseException {
-        if (!extension) {
-            return true;
-        }
+    static boolean startsWithText(ReadBuffer buffer) throws ParseException {
         if (buffer.remainingBytes() == 0) {
             return false;
         }
@@ -73,40 +47,6 @@ public final class MBusFunctions {
     }
 
     /**
-     * Number of bytes described by the LVAR field of variable length data.
-     */
-    public static int variableLength(int lvar) throws ParseException {
-        if (lvar <= 0xBF) {
-            // Text
-            return lvar;
-        } else if (lvar <= 0xC9) {
-            // Positive BCD number
-            return lvar - 0xC0;
-        } else if (lvar >= 0xD0 && lvar <= 0xD9) {
-            // Negative BCD number
-            return lvar - 0xD0;
-        } else if (lvar >= 0xE0 && lvar <= 0xEF) {
-            // Binary number
-            return lvar - 0xE0;
-        } else if (lvar >= 0xF0 && lvar <= 0xF4) {
-            return 4 * (lvar - 0xEC);
-        } else if (lvar == 0xF5) {
-            return 48;
-        } else if (lvar == 0xF6) {
-            return 64;
-        }
-        throw ParseException.Reason.UNKNOWN_VALUE.exception();
-    }
-
-    /**
-     * Length of the block of frame format A which starts at the current position. The buffer has to start with the frame.
-     */
-    static int blockLength(int frameLength, ReadBuffer buffer) {
-        int blocksRead = (buffer.bytePosition() - 12) / 18;
-        return Math.min(16, frameLength - 9 - blocksRead * 16);
-    }
-
-    /**
      * Checksum of the wired link layer.
      */
     static int checksum(byte[] data, int offset, int length) {
@@ -115,13 +55,6 @@ public final class MBusFunctions {
             sum += data[i];
         }
         return sum & 0xFF;
-    }
-
-    static int payloadCrc(MBusUserData payload) {
-        int length = payload.lengthInBytes();
-        WriteBuffer buffer = length <= SCRATCH.get().array().length ? SCRATCH.get().clear() : new WriteBuffer(length);
-        payload.serialize(buffer);
-        return crc(buffer.array(), 0, length);
     }
 
     /**

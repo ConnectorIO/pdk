@@ -113,6 +113,12 @@ public final class MBusFrame implements Message {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
         buffer.writeUnsigned(8, startByte);
+        if (currentCase == null) {
+            throw new IllegalStateException("MBusFrame: no case is selected");
+        }
+        if (currentCase != findCase()) {
+            throw new IllegalStateException("MBusFrame: " + currentCase + " does not match startByte");
+        }
         switch (currentCase) {
             case ACKNOWLEDGE:
                 acknowledgeCase.serialize(buffer);
@@ -127,9 +133,28 @@ public final class MBusFrame implements Message {
         buffer.byteOrder(outerByteOrder);
     }
 
+    /**
+     * @return case which belongs to the fields, null if there is none
+     */
+    private Case findCase() {
+        if (getStartByte() == 0xE5) {
+            return Case.ACKNOWLEDGE;
+        }
+        if (getStartByte() == 0x10) {
+            return Case.SHORT;
+        }
+        if (getStartByte() == 0x68) {
+            return Case.LONG;
+        }
+        return null;
+    }
+
     @Override
     public int lengthInBits() {
         int result = 8;
+        if (currentCase == null) {
+            throw new IllegalStateException("MBusFrame: no case is selected");
+        }
         switch (currentCase) {
             case ACKNOWLEDGE:
                 result += acknowledgeCase.lengthInBits();

@@ -109,33 +109,34 @@
 
 [discriminatedType MBusUserData(uint 16 numBytes)                                              byteOrder='LITTLE_ENDIAN'
     [simple  uint 8         controlInformation                                                  ]
+    [virtual MBusControlInformation knownInformation 'CAST(controlInformation, "MBusControlInformation")']
     // Unknown and manufacturer specific (0xA0 - 0xB7) values are treated as "no header".
-    [virtual MBusHeaderType headerType 'STATIC_CALL("headerType", controlInformation)'          ]
+    [virtual MBusHeaderType headerType 'knownInformation == null ? MBusHeaderType.NONE : knownInformation.headerType']
     [typeSwitch headerType
         ['SHORT'               *ShortHeader(uint 8 controlInformation)
             [simple MBusShortHeader          header                                             ]
-            [array  byte                     data   count 'numBytes - 1 - header.lengthInBytes'   ]
+            [array  byte                     data   count 'numBytes - curPos'                 ]
         ]
         ['LONG'                *LongHeader(uint 8 controlInformation)
             [simple MBusLongHeader           header                                             ]
-            [array  byte                     data   count 'numBytes - 1 - header.lengthInBytes'   ]
+            [array  byte                     data   count 'numBytes - curPos'                 ]
         ]
         ['COMPACT'             *Compact
             [simple uint 16                  formatSignature                                    ]
             [simple uint 16                  fullFrameCrc                                       ]
-            [array  byte                     data   count 'numBytes - 5'                          ]
+            [array  byte                     data   count 'numBytes - curPos'                 ]
         ]
         ['COMPACT_SHORT'       *CompactShortHeader
             // The compact frame itself is subject to encryption, so it can be parsed only later on.
             [simple MBusShortHeader          header                                             ]
-            [array  byte                     data   count 'numBytes - 1 - header.lengthInBytes'   ]
+            [array  byte                     data   count 'numBytes - curPos'                 ]
         ]
         ['FORMAT'              *Format
-            [simple MBusFormatFrame('numBytes - 1') format                                        ]
+            [simple MBusFormatFrame('numBytes - curPos') format                               ]
         ]
         ['FORMAT_SHORT'        *FormatShortHeader
             [simple MBusShortHeader          header                                             ]
-            [array  byte                     data   count 'numBytes - 1 - header.lengthInBytes'   ]
+            [array  byte                     data   count 'numBytes - curPos'                 ]
         ]
         ['FIXED'               *Fixed
             [simple MBusFixedData            fixedData                                          ]
@@ -143,35 +144,35 @@
         ['ELL_SHORT'           *ExtendedLinkLayerShort
             [simple MBusCommunicationControl communicationControl                               ]
             [simple uint 8                   accessNumber                                       ]
-            [simple MBusUserData('numBytes - 3') payload                                          ]
+            [simple MBusUserData('numBytes - curPos') payload                                 ]
         ]
         ['ELL_SESSION'         *ExtendedLinkLayerSession
             [simple MBusCommunicationControl communicationControl                               ]
             [simple uint 8                   accessNumber                                       ]
             [simple MBusSessionNumber        sessionNumber                                      ]
             // MBusSessionPayload, encrypted if sessionNumber.encryption is not NONE
-            [array  byte                     data   count 'numBytes - 7'                          ]
+            [array  byte                     data   count 'numBytes - curPos'                 ]
         ]
         ['ELL_ADDRESS'         *ExtendedLinkLayerAddress
             [simple MBusCommunicationControl communicationControl                               ]
             [simple uint 8                   accessNumber                                       ]
             [simple MBusLinkAddress          address                                            ]
-            [simple MBusUserData('numBytes - 11') payload                                         ]
+            [simple MBusUserData('numBytes - curPos') payload                                 ]
         ]
         ['ELL_ADDRESS_SESSION' *ExtendedLinkLayerAddressSession
             [simple MBusCommunicationControl communicationControl                               ]
             [simple uint 8                   accessNumber                                       ]
             [simple MBusLinkAddress          address                                            ]
             [simple MBusSessionNumber        sessionNumber                                      ]
-            [array  byte                     data   count 'numBytes - 15'                         ]
+            [array  byte                     data   count 'numBytes - curPos'                 ]
         ]
         ['AFL'                 *AuthenticationFragmentation
             [simple MBusAuthenticationFragmentationHeader header                                ]
             // MBusUserData, or a part of it when the message is fragmented
-            [array  byte                     data   count 'numBytes - 1 - header.lengthInBytes'   ]
+            [array  byte                     data   count 'numBytes - curPos'                 ]
         ]
         [*                     *NoHeader(uint 8 controlInformation)
-            [array  byte                     data   count 'numBytes - 1'                          ]
+            [array  byte                     data   count 'numBytes - curPos'                 ]
         ]
     ]
 ]
@@ -305,9 +306,10 @@
 
 // Content protected by the extended link layer (after decryption)
 [type MBusSessionPayload(uint 16 numBytes)                                                     byteOrder='LITTLE_ENDIAN'
-    // Verified by the decoder, a mismatch means that a wrong key has been used
-    [implicit uint 16 crc 'STATIC_CALL("payloadCrc", payload)'                                ]
-    [simple   MBusUserData('numBytes - 2') payload                                              ]
+    // A mismatch usually means that a wrong key has been used
+    [implicit   uint 16 crc 'STATIC_CALL("crc", payload)'                                     ]
+    [simple     MBusUserData('numBytes - curPos') payload                                     ]
+    [validation 'crc == STATIC_CALL("crc", payload)' "CRC of the payload"                     ]
 ]
 
 [type MBusAuthenticationFragmentationHeader                                                  byteOrder='LITTLE_ENDIAN'
@@ -325,7 +327,8 @@
     [optional uint 8  messageControl         'messageControlPresent'                          ]
     [optional uint 16 keyInformation         'keyInformationPresent'                          ]
     [optional uint 32 messageCounter         'messageCounterPresent'                          ]
-    [array    byte    mac                    count 'macPresent ? headerLength - 2 - (messageControlPresent ? 1 : 0) - (keyInformationPresent ? 2 : 0) - (messageCounterPresent ? 4 : 0) - (messageLengthPresent ? 2 : 0) : 0']
+    [virtual  uint 8  messageLengthSize      'messageLengthPresent ? 2 : 0'                   ]
+    [array    byte    mac                    count 'macPresent ? headerLength + 1 - curPos - messageLengthSize : 0']
     [optional uint 16 messageLength          'messageLengthPresent'                           ]
 ]
 
@@ -333,8 +336,8 @@
 // Variable data records (EN 13757-3). Shared by wired and wireless M-Bus.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-[type MBusVariableData
-    [array MBusDataRecord records terminated 'STATIC_CALL("finished", readBuffer)']
+[type MBusVariableData(uint 16 numBytes)
+    [array MBusDataRecord('numBytes - curPos') records length 'numBytes'                      ]
 ]
 
 [enum uint 2 MBusFunction
@@ -363,23 +366,26 @@
     ['0xF' SPECIAL_FUNCTION  ['0']]
 ]
 
-[discriminatedType MBusDataRecord                                                            byteOrder='LITTLE_ENDIAN'
+// numBytes is the number of bytes up to the end of all records
+[discriminatedType MBusDataRecord(uint 16 numBytes)                                          byteOrder='LITTLE_ENDIAN'
     // Data information field (DIF)
     [simple        bit            extension                                                   ]
     [simple        uint 1         storageNumberLsb                                            ]
     [simple        MBusFunction   functionField                                               ]
     [simple        MBusDataCoding coding                                                      ]
     [typeSwitch coding
-        // 0x0F manufacturer specific data up to the end, 0x1F same but more records follow in next telegram,
-        // 0x2F idle filler, 0x7F global readout request
-        ['SPECIAL_FUNCTION' *Special(bit extension, uint 1 storageNumberLsb, MBusFunction functionField)
-            [array    byte                          data      count 'STATIC_CALL("specialLength", extension, storageNumberLsb, functionField, readBuffer)']
+        // 0x0F manufacturer specific data up to the end, 0x1F same but more records follow in next telegram. Other
+        // special functions have no data: 0x2F idle filler, 0x7F global readout request
+        ['SPECIAL_FUNCTION' *Special
+            [virtual  bit                           dataFunction 'functionField == MBusFunction.INSTANTANEOUS || functionField == MBusFunction.MAXIMUM']
+            [virtual  bit                           manufacturerSpecific '!extension && storageNumberLsb == 0 && dataFunction']
+            [array    byte                          data      count 'manufacturerSpecific ? numBytes - curPos : 0']
         ]
         ['VARIABLE_LENGTH'  *Variable(bit extension)
             [optional MBusDataInformationExtension  dife      'extension'                     ]
             [simple   MBusValueInformation          vib                                       ]
-            [simple   uint 8                        lvar                                      ]
-            [array    byte                          data      count 'STATIC_CALL("variableLength", lvar)']
+            [simple   MBusVariableLength            lvar                                      ]
+            [array    byte                          data      count 'lvar.numBytes'           ]
         ]
         [*                  *Fixed(bit extension, MBusDataCoding coding)
             [optional MBusDataInformationExtension  dife      'extension'                     ]
@@ -387,6 +393,29 @@
             [array    byte                          data      count 'coding.numBytes'         ]
         ]
     ]
+]
+
+// LVAR: 0x00 - 0xBF text, 0xC0 - 0xC9 positive BCD, 0xD0 - 0xD9 negative BCD, 0xE0 - 0xEF binary number. The last digit
+// is the number of bytes in the latter three.
+[type MBusVariableLength
+    [simple     uint 8           value                                                        ]
+    [validation 'value < 0xCA || value > 0xCF' "reserved length"                              ]
+    [validation 'value < 0xDA || value > 0xDF' "reserved length"                              ]
+    [validation 'value < 0xF7'                 "reserved length"                              ]
+    [virtual    MBusLargeNumber  largeNumber  'CAST(value, "MBusLargeNumber")'                ]
+    [virtual    uint 8           shortNumBytes 'value < 0xC0 ? value : value & 0x0F'          ]
+    [virtual    uint 8           numBytes     'largeNumber != null ? largeNumber.numBytes : shortNumBytes']
+]
+
+// Values of LVAR for binary numbers of 16 bytes and more
+[enum uint 8 MBusLargeNumber(uint 8 numBytes)
+    ['0xF0' BYTES_16 ['16']]
+    ['0xF1' BYTES_20 ['20']]
+    ['0xF2' BYTES_24 ['24']]
+    ['0xF3' BYTES_28 ['28']]
+    ['0xF4' BYTES_32 ['32']]
+    ['0xF5' BYTES_48 ['48']]
+    ['0xF6' BYTES_64 ['64']]
 ]
 
 // DIFE, up to 10 of them
@@ -399,13 +428,21 @@
 ]
 
 // VIF
-[type MBusValueInformation
-    [simple   bit                           extension                ]
-    [simple   uint 7                        code                     ]
-    // The unit is given as text. Some meters transmit it right after VIF, others after the last VIFE.
-    [optional MBusPlainTextUnit             plainText         'code == 0x7C && STATIC_CALL("textFollows", extension, readBuffer)' ]
-    [optional MBusValueInformationExtension vife              'extension'                                                         ]
-    [optional MBusPlainTextUnit             trailingPlainText 'code == 0x7C && plainText == null'                                 ]
+[discriminatedType MBusValueInformation
+    [simple bit    extension]
+    [simple uint 7 code     ]
+    [typeSwitch code
+        // The unit is given as text. Some meters transmit it right after VIF, others after the last VIFE. It is assumed
+        // to be in front of VIFE if it consists of printable characters.
+        ['0x7C' *PlainText(bit extension)
+            [optional MBusPlainTextUnit             leadingText  '!extension || STATIC_CALL("startsWithText", readBuffer)']
+            [optional MBusValueInformationExtension vife         'extension'          ]
+            [optional MBusPlainTextUnit             trailingText 'leadingText == null']
+        ]
+        [*      *Standard(bit extension)
+            [optional MBusValueInformationExtension vife         'extension'          ]
+        ]
+    ]
 ]
 
 // VIFE, up to 10 of them. The first one is the actual VIF if VIF is 0xFB, 0xFD or 0xEF.
@@ -426,15 +463,17 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 [type MBusCompactFrame(uint 16 numBytes)                                                       byteOrder='LITTLE_ENDIAN'
+    // Neither of them can be verified without the format, which was sent earlier
     [simple uint 16 formatSignature                       ] // CRC of all DIB and VIB
     [simple uint 16 fullFrameCrc                          ] // CRC of all records of corresponding full frame
-    [array  byte    data            count 'numBytes - 4'    ]
+    [array  byte    data            count 'numBytes - curPos'                                 ]
 ]
 
 [type MBusFormatFrame(uint 16 numBytes)                                                        byteOrder='LITTLE_ENDIAN'
-    [simple uint 8  formatLength                          ]
-    [simple uint 16 formatSignature                       ]
-    [array  byte    format          count 'numBytes - 3'    ]
+    [simple     uint 8  formatLength                                                          ]
+    [implicit   uint 16 formatSignature 'STATIC_CALL("crc", format)'                          ]
+    [array      byte    format          count 'numBytes - curPos'                             ]
+    [validation 'formatSignature == STATIC_CALL("crc", format)' "signature of the format"     ]
 ]
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

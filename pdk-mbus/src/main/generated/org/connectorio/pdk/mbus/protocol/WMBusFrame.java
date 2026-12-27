@@ -50,7 +50,14 @@ public final class WMBusFrame implements Message {
     public void serialize(WriteBuffer buffer) {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
-        buffer.writeUnsigned(8, lengthInBytes() - 1);
+        int frameLengthValue = lengthInBytes() - 1;
+        if (frameLengthValue < 0 || frameLengthValue > 255) {
+            throw new IllegalStateException("WMBusFrame.frameLength: does not fit into 8 bits");
+        }
+        buffer.writeUnsigned(8, frameLengthValue);
+        if (control < 0 || control > 255) {
+            throw new IllegalStateException("WMBusFrame.control: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, control);
         getAddress().serialize(buffer);
         getUserData().serialize(buffer);

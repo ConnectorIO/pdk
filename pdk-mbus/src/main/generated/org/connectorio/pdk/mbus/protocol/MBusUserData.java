@@ -34,8 +34,12 @@ public final class MBusUserData implements Message {
         this.controlInformation = controlInformation;
     }
 
+    public MBusControlInformation getKnownInformation() {
+        return MBusControlInformation.of((int) getControlInformation());
+    }
+
     public MBusHeaderType getHeaderType() {
-        return MBusFunctions.headerType(getControlInformation());
+        return getKnownInformation() == null ? MBusHeaderType.NONE : getKnownInformation().getHeaderType();
     }
 
     public Case getCase() {
@@ -331,35 +335,36 @@ public final class MBusUserData implements Message {
     public void parse(ReadBuffer buffer, int numBytes) throws ParseException {
         this.numBytes = numBytes;
         buffer.enter();
+        int startPosition = buffer.bytePosition();
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
         controlInformation = (int) buffer.readUnsigned(8);
         if (getHeaderType() == MBusHeaderType.SHORT) {
-            prepareShortHeader().parse(buffer);
+            prepareShortHeader().parse(buffer, startPosition);
         } else if (getHeaderType() == MBusHeaderType.LONG) {
-            prepareLongHeader().parse(buffer);
+            prepareLongHeader().parse(buffer, startPosition);
         } else if (getHeaderType() == MBusHeaderType.COMPACT) {
-            prepareCompact().parse(buffer);
+            prepareCompact().parse(buffer, startPosition);
         } else if (getHeaderType() == MBusHeaderType.COMPACT_SHORT) {
-            prepareCompactShortHeader().parse(buffer);
+            prepareCompactShortHeader().parse(buffer, startPosition);
         } else if (getHeaderType() == MBusHeaderType.FORMAT) {
-            prepareFormat().parse(buffer);
+            prepareFormat().parse(buffer, startPosition);
         } else if (getHeaderType() == MBusHeaderType.FORMAT_SHORT) {
-            prepareFormatShortHeader().parse(buffer);
+            prepareFormatShortHeader().parse(buffer, startPosition);
         } else if (getHeaderType() == MBusHeaderType.FIXED) {
             prepareFixed().parse(buffer);
         } else if (getHeaderType() == MBusHeaderType.ELL_SHORT) {
-            prepareExtendedLinkLayerShort().parse(buffer);
+            prepareExtendedLinkLayerShort().parse(buffer, startPosition);
         } else if (getHeaderType() == MBusHeaderType.ELL_SESSION) {
-            prepareExtendedLinkLayerSession().parse(buffer);
+            prepareExtendedLinkLayerSession().parse(buffer, startPosition);
         } else if (getHeaderType() == MBusHeaderType.ELL_ADDRESS) {
-            prepareExtendedLinkLayerAddress().parse(buffer);
+            prepareExtendedLinkLayerAddress().parse(buffer, startPosition);
         } else if (getHeaderType() == MBusHeaderType.ELL_ADDRESS_SESSION) {
-            prepareExtendedLinkLayerAddressSession().parse(buffer);
+            prepareExtendedLinkLayerAddressSession().parse(buffer, startPosition);
         } else if (getHeaderType() == MBusHeaderType.AFL) {
-            prepareAuthenticationFragmentation().parse(buffer);
+            prepareAuthenticationFragmentation().parse(buffer, startPosition);
         } else {
-            prepareNoHeader().parse(buffer);
+            prepareNoHeader().parse(buffer, startPosition);
         }
         buffer.byteOrder(outerByteOrder);
         buffer.leave();
@@ -369,7 +374,16 @@ public final class MBusUserData implements Message {
     public void serialize(WriteBuffer buffer) {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
+        if (controlInformation < 0 || controlInformation > 255) {
+            throw new IllegalStateException("MBusUserData.controlInformation: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, controlInformation);
+        if (currentCase == null) {
+            throw new IllegalStateException("MBusUserData: no case is selected");
+        }
+        if (currentCase != findCase()) {
+            throw new IllegalStateException("MBusUserData: " + currentCase + " does not match headerType");
+        }
         switch (currentCase) {
             case SHORT_HEADER:
                 shortHeaderCase.serialize(buffer);
@@ -414,9 +428,55 @@ public final class MBusUserData implements Message {
         buffer.byteOrder(outerByteOrder);
     }
 
+    /**
+     * @return case which belongs to the fields, null if there is none
+     */
+    private Case findCase() {
+        if (getHeaderType() == MBusHeaderType.SHORT) {
+            return Case.SHORT_HEADER;
+        }
+        if (getHeaderType() == MBusHeaderType.LONG) {
+            return Case.LONG_HEADER;
+        }
+        if (getHeaderType() == MBusHeaderType.COMPACT) {
+            return Case.COMPACT;
+        }
+        if (getHeaderType() == MBusHeaderType.COMPACT_SHORT) {
+            return Case.COMPACT_SHORT_HEADER;
+        }
+        if (getHeaderType() == MBusHeaderType.FORMAT) {
+            return Case.FORMAT;
+        }
+        if (getHeaderType() == MBusHeaderType.FORMAT_SHORT) {
+            return Case.FORMAT_SHORT_HEADER;
+        }
+        if (getHeaderType() == MBusHeaderType.FIXED) {
+            return Case.FIXED;
+        }
+        if (getHeaderType() == MBusHeaderType.ELL_SHORT) {
+            return Case.EXTENDED_LINK_LAYER_SHORT;
+        }
+        if (getHeaderType() == MBusHeaderType.ELL_SESSION) {
+            return Case.EXTENDED_LINK_LAYER_SESSION;
+        }
+        if (getHeaderType() == MBusHeaderType.ELL_ADDRESS) {
+            return Case.EXTENDED_LINK_LAYER_ADDRESS;
+        }
+        if (getHeaderType() == MBusHeaderType.ELL_ADDRESS_SESSION) {
+            return Case.EXTENDED_LINK_LAYER_ADDRESS_SESSION;
+        }
+        if (getHeaderType() == MBusHeaderType.AFL) {
+            return Case.AUTHENTICATION_FRAGMENTATION;
+        }
+        return Case.NO_HEADER;
+    }
+
     @Override
     public int lengthInBits() {
         int result = 8;
+        if (currentCase == null) {
+            throw new IllegalStateException("MBusUserData: no case is selected");
+        }
         switch (currentCase) {
             case SHORT_HEADER:
                 result += shortHeaderCase.lengthInBits();
@@ -521,7 +581,7 @@ public final class MBusUserData implements Message {
 
     @Override
     public String toString() {
-        return "MBusUserData{" + "controlInformation=" + getControlInformation() + ", " + "headerType=" + getHeaderType() + ", " + "content=" + (currentCase == Case.NO_HEADER ? noHeaderCase : currentCase == Case.AUTHENTICATION_FRAGMENTATION ? authenticationFragmentationCase : currentCase == Case.EXTENDED_LINK_LAYER_ADDRESS_SESSION ? extendedLinkLayerAddressSessionCase : currentCase == Case.EXTENDED_LINK_LAYER_ADDRESS ? extendedLinkLayerAddressCase : currentCase == Case.EXTENDED_LINK_LAYER_SESSION ? extendedLinkLayerSessionCase : currentCase == Case.EXTENDED_LINK_LAYER_SHORT ? extendedLinkLayerShortCase : currentCase == Case.FIXED ? fixedCase : currentCase == Case.FORMAT_SHORT_HEADER ? formatShortHeaderCase : currentCase == Case.FORMAT ? formatCase : currentCase == Case.COMPACT_SHORT_HEADER ? compactShortHeaderCase : currentCase == Case.COMPACT ? compactCase : currentCase == Case.LONG_HEADER ? longHeaderCase : currentCase == Case.SHORT_HEADER ? shortHeaderCase : null) + "}";
+        return "MBusUserData{" + "controlInformation=" + getControlInformation() + ", " + "knownInformation=" + getKnownInformation() + ", " + "headerType=" + getHeaderType() + ", " + "content=" + (currentCase == Case.NO_HEADER ? noHeaderCase : currentCase == Case.AUTHENTICATION_FRAGMENTATION ? authenticationFragmentationCase : currentCase == Case.EXTENDED_LINK_LAYER_ADDRESS_SESSION ? extendedLinkLayerAddressSessionCase : currentCase == Case.EXTENDED_LINK_LAYER_ADDRESS ? extendedLinkLayerAddressCase : currentCase == Case.EXTENDED_LINK_LAYER_SESSION ? extendedLinkLayerSessionCase : currentCase == Case.EXTENDED_LINK_LAYER_SHORT ? extendedLinkLayerShortCase : currentCase == Case.FIXED ? fixedCase : currentCase == Case.FORMAT_SHORT_HEADER ? formatShortHeaderCase : currentCase == Case.FORMAT ? formatCase : currentCase == Case.COMPACT_SHORT_HEADER ? compactShortHeaderCase : currentCase == Case.COMPACT ? compactCase : currentCase == Case.LONG_HEADER ? longHeaderCase : currentCase == Case.SHORT_HEADER ? shortHeaderCase : null) + "}";
     }
 
 }

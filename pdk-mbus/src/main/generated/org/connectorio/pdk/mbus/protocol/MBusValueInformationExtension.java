@@ -70,7 +70,13 @@ public final class MBusValueInformationExtension implements Message {
     @Override
     public void serialize(WriteBuffer buffer) {
         buffer.writeBit(extension);
+        if (code < 0 || code > 127) {
+            throw new IllegalStateException("MBusValueInformationExtension.code: does not fit into 7 bits");
+        }
         buffer.writeUnsigned(7, code);
+        if (hasNext != isExtension()) {
+            throw new IllegalStateException("MBusValueInformationExtension.next: has to be present if, and only if, extension");
+        }
         if (hasNext) {
             next.serialize(buffer);
         }

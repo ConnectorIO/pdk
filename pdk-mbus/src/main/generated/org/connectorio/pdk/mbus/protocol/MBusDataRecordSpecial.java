@@ -12,15 +12,28 @@ public final class MBusDataRecordSpecial {
         this.parent = parent;
     }
 
+    public boolean isDataFunction() {
+        return parent.getFunctionField() == MBusFunction.INSTANTANEOUS || parent.getFunctionField() == MBusFunction.MAXIMUM;
+    }
+
+    public boolean isManufacturerSpecific() {
+        return !parent.isExtension() && parent.getStorageNumberLsb() == 0 && isDataFunction();
+    }
+
     public ByteSlice getData() {
         return data;
     }
 
-    void parse(ReadBuffer buffer) throws ParseException {
-        buffer.readBytes((int) MBusFunctions.specialLength(parent.isExtension(), parent.getStorageNumberLsb(), parent.getFunctionField(), buffer), data);
+    void parse(ReadBuffer buffer, int startPosition) throws ParseException {
+        int curPos;
+        curPos = buffer.bytePosition() - startPosition;
+        buffer.readBytes((int) (isManufacturerSpecific() ? parent.numBytes - curPos : 0), data);
     }
 
     void serialize(WriteBuffer buffer) {
+        if (!isManufacturerSpecific() && data.length() != 0) {
+            throw new IllegalStateException("MBusDataRecordSpecial.data: has the wrong size, expected manufacturerSpecific ? numBytes - curPos : 0");
+        }
         buffer.writeBytes(data);
     }
 
@@ -36,7 +49,7 @@ public final class MBusDataRecordSpecial {
 
     @Override
     public String toString() {
-        return "MBusDataRecordSpecial{" + "data=" + getData() + "}";
+        return "MBusDataRecordSpecial{" + "dataFunction=" + isDataFunction() + ", " + "manufacturerSpecific=" + isManufacturerSpecific() + ", " + "data=" + getData() + "}";
     }
 
 }

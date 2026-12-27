@@ -66,10 +66,16 @@ public final class MBusDataRecordFixed {
     }
 
     void serialize(WriteBuffer buffer) {
+        if (hasDife != parent.isExtension()) {
+            throw new IllegalStateException("MBusDataRecordFixed.dife: has to be present if, and only if, extension");
+        }
         if (hasDife) {
             dife.serialize(buffer);
         }
         getVib().serialize(buffer);
+        if (data.length() != parent.getCoding().getNumBytes()) {
+            throw new IllegalStateException("MBusDataRecordFixed.data: has the wrong size, expected coding.numBytes");
+        }
         buffer.writeBytes(data);
     }
 

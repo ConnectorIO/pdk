@@ -43,7 +43,7 @@ public final class MBusDate implements Message {
     }
 
     public int getYear() {
-        return (int) ((getYearHigh() * 8) + getYearLow());
+        return (int) (getYearHigh() * 8 + getYearLow());
     }
 
     public void parse(ReadBuffer buffer) throws ParseException {
@@ -55,9 +55,21 @@ public final class MBusDate implements Message {
 
     @Override
     public void serialize(WriteBuffer buffer) {
+        if (yearLow < 0 || yearLow > 7) {
+            throw new IllegalStateException("MBusDate.yearLow: does not fit into 3 bits");
+        }
         buffer.writeUnsigned(3, yearLow);
+        if (day < 0 || day > 31) {
+            throw new IllegalStateException("MBusDate.day: does not fit into 5 bits");
+        }
         buffer.writeUnsigned(5, day);
+        if (yearHigh < 0 || yearHigh > 15) {
+            throw new IllegalStateException("MBusDate.yearHigh: does not fit into 4 bits");
+        }
         buffer.writeUnsigned(4, yearHigh);
+        if (month < 0 || month > 15) {
+            throw new IllegalStateException("MBusDate.month: does not fit into 4 bits");
+        }
         buffer.writeUnsigned(4, month);
     }
 

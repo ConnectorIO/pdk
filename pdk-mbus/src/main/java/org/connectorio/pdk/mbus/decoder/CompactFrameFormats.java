@@ -9,6 +9,7 @@ import org.connectorio.pdk.mbus.protocol.MBusDataCoding;
 import org.connectorio.pdk.mbus.protocol.MBusDataInformationExtension;
 import org.connectorio.pdk.mbus.protocol.MBusFunctions;
 import org.connectorio.pdk.mbus.protocol.MBusValueInformation;
+import org.connectorio.pdk.mbus.protocol.MBusVariableLength;
 
 import java.util.Arrays;
 
@@ -28,6 +29,7 @@ final class CompactFrameFormats {
     private final ReadBuffer buffer = new ReadBuffer();
     private final MBusDataInformationExtension dife = new MBusDataInformationExtension();
     private final MBusValueInformation vib = new MBusValueInformation();
+    private final MBusVariableLength variableLength = new MBusVariableLength();
 
     // The format which is being learned
     private byte[] headers = new byte[256];
@@ -115,7 +117,8 @@ final class CompactFrameFormats {
                 if (position >= data.length()) {
                     return MBusResult.MALFORMED;
                 }
-                valueLength = 1 + MBusFunctions.variableLength(data.getUnsigned(position));
+                variableLength.parse(buffer.wrap(data.array(), data.offset() + position, 1));
+                valueLength = 1 + variableLength.getNumBytes();
             }
             if (valueLength > data.length() - position) {
                 return MBusResult.MALFORMED;

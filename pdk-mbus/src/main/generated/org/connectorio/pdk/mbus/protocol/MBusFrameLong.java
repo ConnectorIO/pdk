@@ -54,7 +54,7 @@ public final class MBusFrameLong {
     void parse(ReadBuffer buffer) throws ParseException {
         frameLength = (int) buffer.readUnsigned(8);
         lengthCheck = (int) buffer.readUnsigned(8);
-        if (!(getFrameLength() == getLengthCheck())) {
+        if (getFrameLength() != getLengthCheck()) {
             throw ParseException.Reason.VALIDATION_FAILED.exception();
         }
         if ((int) buffer.readUnsigned(8) != START_BYTE2) {
@@ -64,7 +64,8 @@ public final class MBusFrameLong {
         control = (int) buffer.readUnsigned(8);
         address = (int) buffer.readUnsigned(8);
         getUserData().parse(buffer, (int) (getFrameLength() - 2));
-        if (buffer.readUnsigned(8) != MBusFunctions.checksum(buffer.array(), controlStart, buffer.arrayPosition() - 1 - controlStart)) {
+        int userDataEnd = buffer.arrayPosition();
+        if (buffer.readUnsigned(8) != MBusFunctions.checksum(buffer.array(), controlStart, userDataEnd - controlStart)) {
             throw ParseException.Reason.CHECKSUM_MISMATCH.exception();
         }
         if ((int) buffer.readUnsigned(8) != STOP_BYTE) {
@@ -73,14 +74,29 @@ public final class MBusFrameLong {
     }
 
     void serialize(WriteBuffer buffer) {
-        buffer.writeUnsigned(8, getUserData().lengthInBytes() + 2);
-        buffer.writeUnsigned(8, getUserData().lengthInBytes() + 2);
+        int frameLengthValue = getUserData().lengthInBytes() + 2;
+        if (frameLengthValue < 0 || frameLengthValue > 255) {
+            throw new IllegalStateException("MBusFrameLong.frameLength: does not fit into 8 bits");
+        }
+        buffer.writeUnsigned(8, frameLengthValue);
+        int lengthCheckValue = getUserData().lengthInBytes() + 2;
+        if (lengthCheckValue < 0 || lengthCheckValue > 255) {
+            throw new IllegalStateException("MBusFrameLong.lengthCheck: does not fit into 8 bits");
+        }
+        buffer.writeUnsigned(8, lengthCheckValue);
         buffer.writeUnsigned(8, START_BYTE2);
         int controlStart = buffer.bytePosition();
+        if (control < 0 || control > 255) {
+            throw new IllegalStateException("MBusFrameLong.control: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, control);
+        if (address < 0 || address > 255) {
+            throw new IllegalStateException("MBusFrameLong.address: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, address);
         getUserData().serialize(buffer);
-        buffer.writeUnsigned(8, MBusFunctions.checksum(buffer.array(), controlStart, buffer.bytePosition() - controlStart));
+        int userDataEnd = buffer.bytePosition();
+        buffer.writeUnsigned(8, MBusFunctions.checksum(buffer.array(), controlStart, userDataEnd - controlStart));
         buffer.writeUnsigned(8, STOP_BYTE);
     }
 

@@ -51,7 +51,7 @@ final class MBusRecordDecoder {
      * @return true if more records follow in the next telegram
      */
     boolean decode(ByteSlice data, ReusableList<MBusRecord> target, CompactFrameFormats formats) throws ParseException {
-        variableData.parse(buffer.wrap(data));
+        variableData.parse(buffer.wrap(data), data.length());
         ReusableList<MBusDataRecord> records = variableData.getRecords();
         formats.begin();
         boolean describable = true;
@@ -77,7 +77,7 @@ final class MBusRecordDecoder {
                 case VARIABLE:
                     content = record.getVariable().getData();
                     headerEnd = content.offset() - 1;
-                    decode(record, next(target, data, start, headerEnd, content), record.getVariable().getDife(), record.getVariable().getVib(), record.getVariable().getLvar());
+                    decode(record, next(target, data, start, headerEnd, content), record.getVariable().getDife(), record.getVariable().getVib(), record.getVariable().getLvar().getValue());
                     formats.add(data.array(), start, headerEnd - start);
                     moreRecordsFollow = false;
                     break;
@@ -123,7 +123,15 @@ final class MBusRecordDecoder {
     }
 
     private void decodeValueInformation(MBusValueInformation vib, MBusRecord result) {
-        MBusValueInformationExtension vife = vib.getVife();
+        MBusValueInformationExtension vife;
+        MBusPlainTextUnit plainText = null;
+        if (vib.getCase() == MBusValueInformation.Case.PLAIN_TEXT) {
+            MBusValueInformationPlainText unit = vib.getPlainText();
+            vife = unit.getVife();
+            plainText = unit.hasLeadingText() ? unit.getLeadingText() : unit.getTrailingText();
+        } else {
+            vife = vib.getStandard().getVife();
+        }
         ValueInformationTable.Entry entry;
         if (vib.getCode() == 0x7D && vife != null) {
             entry = ValueInformationTable.extensionFd(vife.getCode());
@@ -141,7 +149,6 @@ final class MBusRecordDecoder {
         offset = 0;
         offsetExponent = 0;
         timePoint = false;
-        MBusPlainTextUnit plainText = vib.hasPlainText() ? vib.getPlainText() : vib.getTrailingPlainText();
         if (plainText != null) {
             result.unit = null;
             result.unitText.set(plainText.getText());

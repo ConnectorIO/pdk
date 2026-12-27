@@ -9,7 +9,7 @@ public final class MBusDataRecordVariable {
     private MBusDataInformationExtension dife;
     private boolean hasDife;
     private MBusValueInformation vib;
-    private int lvar;
+    private MBusVariableLength lvar;
     private final ByteSlice data = new ByteSlice();
 
     MBusDataRecordVariable(MBusDataRecord parent) {
@@ -49,12 +49,11 @@ public final class MBusDataRecordVariable {
         return vib;
     }
 
-    public int getLvar() {
+    public MBusVariableLength getLvar() {
+        if (lvar == null) {
+            lvar = new MBusVariableLength();
+        }
         return lvar;
-    }
-
-    public void setLvar(int lvar) {
-        this.lvar = lvar;
     }
 
     public ByteSlice getData() {
@@ -71,25 +70,32 @@ public final class MBusDataRecordVariable {
             hasDife = true;
         }
         getVib().parse(buffer);
-        lvar = (int) buffer.readUnsigned(8);
-        buffer.readBytes((int) MBusFunctions.variableLength(getLvar()), data);
+        getLvar().parse(buffer);
+        buffer.readBytes((int) getLvar().getNumBytes(), data);
     }
 
     void serialize(WriteBuffer buffer) {
+        if (hasDife != parent.isExtension()) {
+            throw new IllegalStateException("MBusDataRecordVariable.dife: has to be present if, and only if, extension");
+        }
         if (hasDife) {
             dife.serialize(buffer);
         }
         getVib().serialize(buffer);
-        buffer.writeUnsigned(8, lvar);
+        getLvar().serialize(buffer);
+        if (data.length() != getLvar().getNumBytes()) {
+            throw new IllegalStateException("MBusDataRecordVariable.data: has the wrong size, expected lvar.numBytes");
+        }
         buffer.writeBytes(data);
     }
 
     int lengthInBits() {
-        int result = 8;
+        int result = 0;
         if (hasDife) {
             result += dife.lengthInBits();
         }
         result += getVib().lengthInBits();
+        result += getLvar().lengthInBits();
         result += 8 * data.length();
         return result;
     }
@@ -100,7 +106,7 @@ public final class MBusDataRecordVariable {
             createDife().copyFrom(other.dife);
         }
         getVib().copyFrom(other.getVib());
-        lvar = other.lvar;
+        getLvar().copyFrom(other.getLvar());
         data.copyFrom(other.data);
     }
 
