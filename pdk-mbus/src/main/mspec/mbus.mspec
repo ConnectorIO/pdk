@@ -43,7 +43,7 @@
             [const    uint 8       startByte2  0x68                                           ]
             [simple   uint 8       control                                                    ]
             [simple   uint 8       address                                                    ]
-            [simple   MBusUserData('frameLength - 2') userData                                     ]
+            [simple   MBusUserData('frameLength - 2') userData                                ]
             [checksum uint 8       crc         'STATIC_CALL("checksum", control, address, userData)']
             [const    uint 8       stopByte    0x16                                           ]
         ]

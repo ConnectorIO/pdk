@@ -2,6 +2,7 @@
 package org.connectorio.pdk.mbus.protocol;
 
 import org.connectorio.pdk.codegen.JavaGenerator;
+import org.connectorio.pdk.codegen.SchemaGenerator;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -19,12 +20,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class GeneratedSourcesTest {
 
+    private static final Path MSPEC = Path.of("src/main/mspec");
+    private static final List<Path> FILES = List.of(MSPEC.resolve("mbus-common.mspec"), MSPEC.resolve("mbus.mspec"), MSPEC.resolve("wmbus.mspec"));
+
+    @Test
+    void schemaIsUpToDate() throws Exception {
+        assertEquals(SchemaGenerator.generate("https://connectorio.org/pdk/mbus", FILES), Files.readString(Path.of("src/test/resources/mbus.xsd")));
+    }
+
     @Test
     void sourcesAreUpToDate() throws Exception {
-        Path mspec = Path.of("src/main/mspec");
         String name = getClass().getPackageName();
-        Map<String, String> expected = new TreeMap<>(new JavaGenerator(name, name + ".MBusFunctions").generate(
-            List.of(mspec.resolve("mbus-common.mspec"), mspec.resolve("mbus.mspec"), mspec.resolve("wmbus.mspec"))));
+        Map<String, String> expected = new TreeMap<>(new JavaGenerator(name, name + ".MBusFunctions").generate(FILES));
         Map<String, String> actual = new TreeMap<>();
         List<Path> files;
         try (Stream<Path> stream = Files.list(Path.of("src/main/generated", name.split("\\.")))) {

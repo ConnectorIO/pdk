@@ -42,3 +42,21 @@
     [simple int 16  x                                                                     ]
     [simple int 16  y                                             byteOrder='LITTLE_ENDIAN']
 ]
+
+// A checksum in front of its data, and relations between fields which are verified when reading as well as when writing
+[type SampleBlock(uint 16 numBytes)
+    [implicit   uint 8     check     'STATIC_CALL("sum", size, code, content)'                  ]
+    [simple     uint 4     size                                                           ]
+    [simple     uint 4     code                                                           ]
+    [array      byte       content   count 'size'                                         ]
+    [validation 'check == STATIC_CALL("sum", size, code, content)' "sum of the content"   ]
+    [virtual    SampleUnit unit      'CAST(code, "SampleUnit")'                           ]
+    [optional   int 8      factor    'unit == SampleUnit.SCALED'                          ]
+    [validation 'factor == null || factor != 0' "factor of zero"                          ]
+    [array      byte       remainder count 'factor != null ? 0 : numBytes - curPos'       ]
+]
+
+[enum uint 4 SampleUnit
+    ['0x1' RAW   ]
+    ['0x2' SCALED]
+]

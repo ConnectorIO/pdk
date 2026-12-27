@@ -1,0 +1,646 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<testsuite xmlns="https://connectorio.org/pdk/testsuite">
+
+  <testcase name="no header" argument="7">
+    <hex>78041339300000</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>120</controlInformation>
+      <NoHeader>
+        <data>041339300000</data>
+      </NoHeader>
+    </MBusUserData>
+    <content>
+      <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+        <records>
+          <extension>false</extension>
+          <storageNumberLsb>0</storageNumberLsb>
+          <functionField>INSTANTANEOUS</functionField>
+          <coding>INT32</coding>
+          <Fixed>
+            <vib>
+              <extension>false</extension>
+              <code>19</code>
+              <Standard/>
+            </vib>
+            <data>39300000</data>
+          </Fixed>
+        </records>
+      </MBusVariableData>
+    </content>
+  </testcase>
+
+  <testcase name="unknown control information is data without a header" argument="3">
+    <hex>A00102</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>160</controlInformation>
+      <NoHeader>
+        <data>0102</data>
+      </NoHeader>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="no header and no data" argument="1">
+    <hex>B8</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>184</controlInformation>
+      <NoHeader>
+        <data/>
+      </NoHeader>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="short header, not encrypted" argument="11">
+    <hex>7A2A000000041339300000</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>122</controlInformation>
+      <ShortHeader>
+        <header>
+          <accessNumber>42</accessNumber>
+          <status>0</status>
+          <configuration>
+            <encryptedLength>0</encryptedLength>
+            <flags>0</flags>
+            <securityMode>0</securityMode>
+          </configuration>
+        </header>
+        <data>041339300000</data>
+      </ShortHeader>
+    </MBusUserData>
+    <content>
+      <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+        <records>
+          <extension>false</extension>
+          <storageNumberLsb>0</storageNumberLsb>
+          <functionField>INSTANTANEOUS</functionField>
+          <coding>INT32</coding>
+          <Fixed>
+            <vib>
+              <extension>false</extension>
+              <code>19</code>
+              <Standard/>
+            </vib>
+            <data>39300000</data>
+          </Fixed>
+        </records>
+      </MBusVariableData>
+    </content>
+  </testcase>
+
+  <testcase name="short header, mode 5" argument="21">
+    <hex>7A2A1010A500000000000000000000000000000000</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>122</controlInformation>
+      <ShortHeader>
+        <header>
+          <accessNumber>42</accessNumber>
+          <status>16</status>
+          <configuration>
+            <encryptedLength>16</encryptedLength>
+            <flags>5</flags>
+            <securityMode>5</securityMode>
+          </configuration>
+        </header>
+        <data>00000000000000000000000000000000</data>
+      </ShortHeader>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="short header, mode 7" argument="38">
+    <hex>7A2A002007101111111111111111111111111111111111111111111111111111111111111111</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>122</controlInformation>
+      <ShortHeader>
+        <header>
+          <accessNumber>42</accessNumber>
+          <status>0</status>
+          <configuration>
+            <encryptedLength>32</encryptedLength>
+            <flags>0</flags>
+            <securityMode>7</securityMode>
+            <extension>16</extension>
+          </configuration>
+        </header>
+        <data>1111111111111111111111111111111111111111111111111111111111111111</data>
+      </ShortHeader>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="short header, mode 10" argument="27">
+    <hex>7A2A00FF2A10010403020122222222222222223333333333333333</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>122</controlInformation>
+      <ShortHeader>
+        <header>
+          <accessNumber>42</accessNumber>
+          <status>0</status>
+          <configuration>
+            <encryptedLength>255</encryptedLength>
+            <flags>1</flags>
+            <securityMode>10</securityMode>
+            <extension>16</extension>
+            <extension2>1</extension2>
+            <messageCounter>16909060</messageCounter>
+          </configuration>
+        </header>
+        <data>22222222222222223333333333333333</data>
+      </ShortHeader>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="short header, mode 10 with version of the key" argument="28">
+    <hex>7A2A00FF0A5001070403020122222222222222223333333333333333</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>122</controlInformation>
+      <ShortHeader>
+        <header>
+          <accessNumber>42</accessNumber>
+          <status>0</status>
+          <configuration>
+            <encryptedLength>255</encryptedLength>
+            <flags>0</flags>
+            <securityMode>10</securityMode>
+            <extension>80</extension>
+            <extension2>1</extension2>
+            <keyVersion>7</keyVersion>
+            <messageCounter>16909060</messageCounter>
+          </configuration>
+        </header>
+        <data>22222222222222223333333333333333</data>
+      </ShortHeader>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="short header, mode 13" argument="22">
+    <hex>7A2A00100D0144444444444444444444444444444444</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>122</controlInformation>
+      <ShortHeader>
+        <header>
+          <accessNumber>42</accessNumber>
+          <status>0</status>
+          <configuration>
+            <encryptedLength>16</encryptedLength>
+            <flags>0</flags>
+            <securityMode>13</securityMode>
+            <extension>1</extension>
+          </configuration>
+        </header>
+        <data>44444444444444444444444444444444</data>
+      </ShortHeader>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="long header" argument="19">
+    <hex>72785634122D2C1B0401000000041339300000</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>114</controlInformation>
+      <LongHeader>
+        <header>
+          <address>
+            <identificationNumber>305419896</identificationNumber>
+            <manufacturer>11309</manufacturer>
+            <version>27</version>
+            <deviceType>4</deviceType>
+          </address>
+          <accessNumber>1</accessNumber>
+          <status>0</status>
+          <configuration>
+            <encryptedLength>0</encryptedLength>
+            <flags>0</flags>
+            <securityMode>0</securityMode>
+          </configuration>
+        </header>
+        <data>041339300000</data>
+      </LongHeader>
+    </MBusUserData>
+    <content>
+      <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+        <records>
+          <extension>false</extension>
+          <storageNumberLsb>0</storageNumberLsb>
+          <functionField>INSTANTANEOUS</functionField>
+          <coding>INT32</coding>
+          <Fixed>
+            <vib>
+              <extension>false</extension>
+              <code>19</code>
+              <Standard/>
+            </vib>
+            <data>39300000</data>
+          </Fixed>
+        </records>
+      </MBusVariableData>
+    </content>
+  </testcase>
+
+  <testcase name="fixed data" argument="17">
+    <hex>73785634120A00E97E0100000035010000</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>115</controlInformation>
+      <Fixed>
+        <fixedData>
+          <identificationNumber>305419896</identificationNumber>
+          <accessNumber>10</accessNumber>
+          <status>0</status>
+          <mediumLow>3</mediumLow>
+          <unit1>41</unit1>
+          <mediumHigh>1</mediumHigh>
+          <unit2>62</unit2>
+          <counter1>1</counter1>
+          <counter2>309</counter2>
+        </fixedData>
+      </Fixed>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="compact frame" argument="15">
+    <hex>7968217E8E01000000000000000000</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>121</controlInformation>
+      <Compact>
+        <formatSignature>8552</formatSignature>
+        <fullFrameCrc>36478</fullFrameCrc>
+        <data>01000000000000000000</data>
+      </Compact>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="compact frame with a short header" argument="11">
+    <hex>7B2A00000068217E8E0100</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>123</controlInformation>
+      <CompactShortHeader>
+        <header>
+          <accessNumber>42</accessNumber>
+          <status>0</status>
+          <configuration>
+            <encryptedLength>0</encryptedLength>
+            <flags>0</flags>
+            <securityMode>0</securityMode>
+          </configuration>
+        </header>
+        <data>68217E8E0100</data>
+      </CompactShortHeader>
+    </MBusUserData>
+    <content argument="6">
+      <MBusCompactFrame xmlns="https://connectorio.org/pdk/mbus">
+        <formatSignature>8552</formatSignature>
+        <fullFrameCrc>36478</fullFrameCrc>
+        <data>0100</data>
+      </MBusCompactFrame>
+    </content>
+  </testcase>
+
+  <testcase name="format frame" argument="11">
+    <hex>6908682102FF2004164416</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>105</controlInformation>
+      <Format>
+        <format>
+          <formatLength>8</formatLength>
+          <format>02FF2004164416</format>
+        </format>
+      </Format>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="format frame with a short header" argument="15">
+    <hex>6A2A00000008682102FF2004164416</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>106</controlInformation>
+      <FormatShortHeader>
+        <header>
+          <accessNumber>42</accessNumber>
+          <status>0</status>
+          <configuration>
+            <encryptedLength>0</encryptedLength>
+            <flags>0</flags>
+            <securityMode>0</securityMode>
+          </configuration>
+        </header>
+        <data>08682102FF2004164416</data>
+      </FormatShortHeader>
+    </MBusUserData>
+    <content argument="10">
+      <MBusFormatFrame xmlns="https://connectorio.org/pdk/mbus">
+        <formatLength>8</formatLength>
+        <format>02FF2004164416</format>
+      </MBusFormatFrame>
+    </content>
+  </testcase>
+
+  <testcase name="extended link layer I" argument="10">
+    <hex>8C207578041339300000</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>140</controlInformation>
+      <ExtendedLinkLayerShort>
+        <communicationControl>
+          <bidirectional>false</bidirectional>
+          <responseDelay>false</responseDelay>
+          <synchronous>true</synchronous>
+          <hopCount>false</hopCount>
+          <priority>false</priority>
+          <accessibility>false</accessibility>
+          <repeatedAccess>false</repeatedAccess>
+          <reserved1>false</reserved1>
+        </communicationControl>
+        <accessNumber>117</accessNumber>
+        <payload>
+          <controlInformation>120</controlInformation>
+          <NoHeader>
+            <data>041339300000</data>
+          </NoHeader>
+        </payload>
+      </ExtendedLinkLayerShort>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="extended link layer I with all flags" argument="10">
+    <hex>8CFF7578041339300000</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>140</controlInformation>
+      <ExtendedLinkLayerShort>
+        <communicationControl>
+          <bidirectional>true</bidirectional>
+          <responseDelay>true</responseDelay>
+          <synchronous>true</synchronous>
+          <hopCount>true</hopCount>
+          <priority>true</priority>
+          <accessibility>true</accessibility>
+          <repeatedAccess>true</repeatedAccess>
+          <reserved1>true</reserved1>
+        </communicationControl>
+        <accessNumber>117</accessNumber>
+        <payload>
+          <controlInformation>120</controlInformation>
+          <NoHeader>
+            <data>041339300000</data>
+          </NoHeader>
+        </payload>
+      </ExtendedLinkLayerShort>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="extended link layer I in front of other layers" argument="17">
+    <hex>8C20758C00767A2A000000041339300000</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>140</controlInformation>
+      <ExtendedLinkLayerShort>
+        <communicationControl>
+          <bidirectional>false</bidirectional>
+          <responseDelay>false</responseDelay>
+          <synchronous>true</synchronous>
+          <hopCount>false</hopCount>
+          <priority>false</priority>
+          <accessibility>false</accessibility>
+          <repeatedAccess>false</repeatedAccess>
+          <reserved1>false</reserved1>
+        </communicationControl>
+        <accessNumber>117</accessNumber>
+        <payload>
+          <controlInformation>140</controlInformation>
+          <ExtendedLinkLayerShort>
+            <communicationControl>
+              <bidirectional>false</bidirectional>
+              <responseDelay>false</responseDelay>
+              <synchronous>false</synchronous>
+              <hopCount>false</hopCount>
+              <priority>false</priority>
+              <accessibility>false</accessibility>
+              <repeatedAccess>false</repeatedAccess>
+              <reserved1>false</reserved1>
+            </communicationControl>
+            <accessNumber>118</accessNumber>
+            <payload>
+              <controlInformation>122</controlInformation>
+              <ShortHeader>
+                <header>
+                  <accessNumber>42</accessNumber>
+                  <status>0</status>
+                  <configuration>
+                    <encryptedLength>0</encryptedLength>
+                    <flags>0</flags>
+                    <securityMode>0</securityMode>
+                  </configuration>
+                </header>
+                <data>041339300000</data>
+              </ShortHeader>
+            </payload>
+          </ExtendedLinkLayerShort>
+        </payload>
+      </ExtendedLinkLayerShort>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="extended link layer II, not encrypted" argument="16">
+    <hex>8D206A21436500F06C78041339300000</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>141</controlInformation>
+      <ExtendedLinkLayerSession>
+        <communicationControl>
+          <bidirectional>false</bidirectional>
+          <responseDelay>false</responseDelay>
+          <synchronous>true</synchronous>
+          <hopCount>false</hopCount>
+          <priority>false</priority>
+          <accessibility>false</accessibility>
+          <repeatedAccess>false</repeatedAccess>
+          <reserved1>false</reserved1>
+        </communicationControl>
+        <accessNumber>106</accessNumber>
+        <sessionNumber>
+          <value>6636321</value>
+        </sessionNumber>
+        <data>F06C78041339300000</data>
+      </ExtendedLinkLayerSession>
+    </MBusUserData>
+    <content argument="9">
+      <MBusSessionPayload xmlns="https://connectorio.org/pdk/mbus">
+        <payload>
+          <controlInformation>120</controlInformation>
+          <NoHeader>
+            <data>041339300000</data>
+          </NoHeader>
+        </payload>
+      </MBusSessionPayload>
+    </content>
+  </testcase>
+
+  <testcase name="extended link layer II, encrypted" argument="24">
+    <hex>8D206A31FB7C2039A379604B90BDFCBE8DD8CB18CE77DC41</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>141</controlInformation>
+      <ExtendedLinkLayerSession>
+        <communicationControl>
+          <bidirectional>false</bidirectional>
+          <responseDelay>false</responseDelay>
+          <synchronous>true</synchronous>
+          <hopCount>false</hopCount>
+          <priority>false</priority>
+          <accessibility>false</accessibility>
+          <repeatedAccess>false</repeatedAccess>
+          <reserved1>false</reserved1>
+        </communicationControl>
+        <accessNumber>106</accessNumber>
+        <sessionNumber>
+          <value>545061681</value>
+        </sessionNumber>
+        <data>39A379604B90BDFCBE8DD8CB18CE77DC41</data>
+      </ExtendedLinkLayerSession>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="extended link layer III" argument="18">
+    <hex>8E80113A63665544330A3178041339300000</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>142</controlInformation>
+      <ExtendedLinkLayerAddress>
+        <communicationControl>
+          <bidirectional>true</bidirectional>
+          <responseDelay>false</responseDelay>
+          <synchronous>false</synchronous>
+          <hopCount>false</hopCount>
+          <priority>false</priority>
+          <accessibility>false</accessibility>
+          <repeatedAccess>false</repeatedAccess>
+          <reserved1>false</reserved1>
+        </communicationControl>
+        <accessNumber>17</accessNumber>
+        <address>
+          <manufacturer>25402</manufacturer>
+          <identificationNumber>860116326</identificationNumber>
+          <version>10</version>
+          <deviceType>49</deviceType>
+        </address>
+        <payload>
+          <controlInformation>120</controlInformation>
+          <NoHeader>
+            <data>041339300000</data>
+          </NoHeader>
+        </payload>
+      </ExtendedLinkLayerAddress>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="extended link layer IV" argument="19">
+    <hex>8F80113A63665544330A3131FB7C2039A37960</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>143</controlInformation>
+      <ExtendedLinkLayerAddressSession>
+        <communicationControl>
+          <bidirectional>true</bidirectional>
+          <responseDelay>false</responseDelay>
+          <synchronous>false</synchronous>
+          <hopCount>false</hopCount>
+          <priority>false</priority>
+          <accessibility>false</accessibility>
+          <repeatedAccess>false</repeatedAccess>
+          <reserved1>false</reserved1>
+        </communicationControl>
+        <accessNumber>17</accessNumber>
+        <address>
+          <manufacturer>25402</manufacturer>
+          <identificationNumber>860116326</identificationNumber>
+          <version>10</version>
+          <deviceType>49</deviceType>
+        </address>
+        <sessionNumber>
+          <value>545061681</value>
+        </sessionNumber>
+        <data>39A37960</data>
+      </ExtendedLinkLayerAddressSession>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="authentication and fragmentation, message counter and MAC" argument="25">
+    <hex>900F002C25B30A000021924D4FBA372FB67A75002007109058</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>144</controlInformation>
+      <AuthenticationFragmentation>
+        <header>
+          <fragmentId>0</fragmentId>
+          <reserved1>false</reserved1>
+          <moreFragments>false</moreFragments>
+          <messageControlPresent>true</messageControlPresent>
+          <messageLengthPresent>false</messageLengthPresent>
+          <messageCounterPresent>true</messageCounterPresent>
+          <macPresent>true</macPresent>
+          <keyInformationPresent>false</keyInformationPresent>
+          <reserved2>false</reserved2>
+          <messageControl>37</messageControl>
+          <messageCounter>2739</messageCounter>
+          <mac>21924D4FBA372FB6</mac>
+        </header>
+        <data>7A75002007109058</data>
+      </AuthenticationFragmentation>
+    </MBusUserData>
+    <content argument="8">
+      <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+        <controlInformation>122</controlInformation>
+        <ShortHeader>
+          <header>
+            <accessNumber>117</accessNumber>
+            <status>0</status>
+            <configuration>
+              <encryptedLength>32</encryptedLength>
+              <flags>0</flags>
+              <securityMode>7</securityMode>
+              <extension>16</extension>
+            </configuration>
+          </header>
+          <data>9058</data>
+        </ShortHeader>
+      </MBusUserData>
+    </content>
+  </testcase>
+
+  <testcase name="authentication and fragmentation, all fields" argument="22">
+    <hex>9013017E651234040302011122334455667788341278</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>144</controlInformation>
+      <AuthenticationFragmentation>
+        <header>
+          <fragmentId>1</fragmentId>
+          <reserved1>false</reserved1>
+          <moreFragments>true</moreFragments>
+          <messageControlPresent>true</messageControlPresent>
+          <messageLengthPresent>true</messageLengthPresent>
+          <messageCounterPresent>true</messageCounterPresent>
+          <macPresent>true</macPresent>
+          <keyInformationPresent>true</keyInformationPresent>
+          <reserved2>false</reserved2>
+          <messageControl>101</messageControl>
+          <keyInformation>13330</keyInformation>
+          <messageCounter>16909060</messageCounter>
+          <mac>1122334455667788</mac>
+          <messageLength>4660</messageLength>
+        </header>
+        <data>78</data>
+      </AuthenticationFragmentation>
+    </MBusUserData>
+  </testcase>
+
+  <testcase name="authentication and fragmentation, last fragment without a MAC" argument="8">
+    <hex>9002020039300000</hex>
+    <MBusUserData xmlns="https://connectorio.org/pdk/mbus">
+      <controlInformation>144</controlInformation>
+      <AuthenticationFragmentation>
+        <header>
+          <fragmentId>2</fragmentId>
+          <reserved1>false</reserved1>
+          <moreFragments>false</moreFragments>
+          <messageControlPresent>false</messageControlPresent>
+          <messageLengthPresent>false</messageLengthPresent>
+          <messageCounterPresent>false</messageCounterPresent>
+          <macPresent>false</macPresent>
+          <keyInformationPresent>false</keyInformationPresent>
+          <reserved2>false</reserved2>
+          <mac/>
+        </header>
+        <data>39300000</data>
+      </AuthenticationFragmentation>
+    </MBusUserData>
+  </testcase>
+
+</testsuite>

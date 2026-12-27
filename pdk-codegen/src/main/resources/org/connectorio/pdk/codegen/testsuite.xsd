@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="https://connectorio.org/pdk/testsuite"
+           targetNamespace="https://connectorio.org/pdk/testsuite" elementFormDefault="qualified">
+
+  <xs:element name="testsuite">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="testcase" type="testcase" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="names">
+      <xs:selector xpath="*"/>
+      <xs:field xpath="@name"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="testcase">
+    <xs:sequence>
+      <!-- The entire message, bytes can be separated by white space -->
+      <xs:element name="hex" type="hex"/>
+      <!-- The same message, a type of the protocol -->
+      <xs:any namespace="##other" processContents="strict"/>
+      <!-- What the bytes of one of its fields mean, for example data records of a frame -->
+      <xs:element name="content" type="content" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+    <xs:attributeGroup ref="argument"/>
+  </xs:complexType>
+
+  <xs:complexType name="content">
+    <xs:sequence>
+      <xs:any namespace="##other" processContents="strict"/>
+    </xs:sequence>
+    <xs:attributeGroup ref="argument"/>
+  </xs:complexType>
+
+  <xs:attributeGroup name="argument">
+    <!-- For types with an argument, for example the number of bytes -->
+    <xs:attribute name="argument" type="xs:int"/>
+  </xs:attributeGroup>
+
+  <xs:simpleType name="hex">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="\s*([0-9A-Fa-f]{2}\s*)+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+</xs:schema>

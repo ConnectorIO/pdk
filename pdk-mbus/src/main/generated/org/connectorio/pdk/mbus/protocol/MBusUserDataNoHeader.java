@@ -16,8 +16,10 @@ public final class MBusUserDataNoHeader {
         return data;
     }
 
-    void parse(ReadBuffer buffer) throws ParseException {
-        buffer.readBytes((int) (parent.numBytes - 1), data);
+    void parse(ReadBuffer buffer, int startPosition) throws ParseException {
+        int curPos;
+        curPos = buffer.bytePosition() - startPosition;
+        buffer.readBytes((int) (parent.numBytes - curPos), data);
     }
 
     void serialize(WriteBuffer buffer) {

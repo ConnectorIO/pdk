@@ -26,7 +26,8 @@ public final class WMBusFirstBlock implements Message {
         int frameLengthStart = buffer.arrayPosition();
         frameLength = (int) buffer.readUnsigned(8);
         buffer.readBytes(9, data);
-        if (buffer.readUnsigned(16) != MBusFunctions.crc(buffer.array(), frameLengthStart, buffer.arrayPosition() - 2 - frameLengthStart)) {
+        int dataEnd = buffer.arrayPosition();
+        if (buffer.readUnsigned(16) != MBusFunctions.crc(buffer.array(), frameLengthStart, dataEnd - frameLengthStart)) {
             throw ParseException.Reason.CHECKSUM_MISMATCH.exception();
         }
         buffer.byteOrder(outerByteOrder);
@@ -37,9 +38,16 @@ public final class WMBusFirstBlock implements Message {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.BIG_ENDIAN);
         int frameLengthStart = buffer.bytePosition();
+        if (frameLength < 0 || frameLength > 255) {
+            throw new IllegalStateException("WMBusFirstBlock.frameLength: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, frameLength);
+        if (data.length() != 9) {
+            throw new IllegalStateException("WMBusFirstBlock.data: has the wrong size, expected 9");
+        }
         buffer.writeBytes(data);
-        buffer.writeUnsigned(16, MBusFunctions.crc(buffer.array(), frameLengthStart, buffer.bytePosition() - frameLengthStart));
+        int dataEnd = buffer.bytePosition();
+        buffer.writeUnsigned(16, MBusFunctions.crc(buffer.array(), frameLengthStart, dataEnd - frameLengthStart));
         buffer.byteOrder(outerByteOrder);
     }
 

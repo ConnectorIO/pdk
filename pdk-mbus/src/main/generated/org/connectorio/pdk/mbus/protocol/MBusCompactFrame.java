@@ -32,11 +32,14 @@ public final class MBusCompactFrame implements Message {
 
     public void parse(ReadBuffer buffer, int numBytes) throws ParseException {
         this.numBytes = numBytes;
+        int startPosition = buffer.bytePosition();
+        int curPos;
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
         formatSignature = (int) buffer.readUnsigned(16);
         fullFrameCrc = (int) buffer.readUnsigned(16);
-        buffer.readBytes((int) (numBytes - 4), data);
+        curPos = buffer.bytePosition() - startPosition;
+        buffer.readBytes((int) (numBytes - curPos), data);
         buffer.byteOrder(outerByteOrder);
     }
 
@@ -44,7 +47,13 @@ public final class MBusCompactFrame implements Message {
     public void serialize(WriteBuffer buffer) {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
+        if (formatSignature < 0 || formatSignature > 65535) {
+            throw new IllegalStateException("MBusCompactFrame.formatSignature: does not fit into 16 bits");
+        }
         buffer.writeUnsigned(16, formatSignature);
+        if (fullFrameCrc < 0 || fullFrameCrc > 65535) {
+            throw new IllegalStateException("MBusCompactFrame.fullFrameCrc: does not fit into 16 bits");
+        }
         buffer.writeUnsigned(16, fullFrameCrc);
         buffer.writeBytes(data);
         buffer.byteOrder(outerByteOrder);

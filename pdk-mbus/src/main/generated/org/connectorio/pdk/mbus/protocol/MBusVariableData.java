@@ -5,16 +5,22 @@ import org.connectorio.pdk.buffer.*;
 
 public final class MBusVariableData implements Message {
 
+    int numBytes;
     private final ReusableList<MBusDataRecord> records = new ReusableList<>(MBusDataRecord::new);
 
     public ReusableList<MBusDataRecord> getRecords() {
         return records;
     }
 
-    public void parse(ReadBuffer buffer) throws ParseException {
+    public void parse(ReadBuffer buffer, int numBytes) throws ParseException {
+        this.numBytes = numBytes;
+        int startPosition = buffer.bytePosition();
+        int curPos;
         records.clear();
-        while (!MBusFunctions.finished(buffer)) {
-            records.add().parse(buffer);
+        int recordsLimit = buffer.bitPosition() + 8 * ((int) numBytes);
+        while (buffer.bitPosition() < recordsLimit) {
+            curPos = buffer.bytePosition() - startPosition;
+            records.add().parse(buffer, (int) (numBytes - curPos));
         }
     }
 
@@ -44,6 +50,7 @@ public final class MBusVariableData implements Message {
     }
 
     void copyFrom(MBusVariableData other) {
+        numBytes = other.numBytes;
         records.clear();
         for (int i = 0; i < other.records.size(); i++) {
             records.add().copyFrom(other.records.get(i));

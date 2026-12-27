@@ -279,7 +279,7 @@ class MBusTelegramDecoderTest {
     void recordsSerializeToTheirOriginalForm() throws Exception {
         String text = "2F2F" + "0C1427048502" + "848001012A000000" + "046D32371F15" + "0DFD0C05312E322E33" + "027C03485225" + "D411" + "0F0102";
         MBusVariableData data = new MBusVariableData();
-        data.parse(new ReadBuffer(hex(text)));
+        data.parse(new ReadBuffer(hex(text)), text.length() / 2);
         assertSerialized(text, data);
         assertSerialized(text, data.copy());
     }

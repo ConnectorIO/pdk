@@ -161,6 +161,10 @@ public final class MBusAuthenticationFragmentationHeader implements Message {
         hasMessageCounter = false;
     }
 
+    public int getMessageLengthSize() {
+        return (int) (isMessageLengthPresent() ? 2 : 0);
+    }
+
     public ByteSlice getMac() {
         return mac;
     }
@@ -186,6 +190,8 @@ public final class MBusAuthenticationFragmentationHeader implements Message {
     }
 
     public void parse(ReadBuffer buffer) throws ParseException {
+        int startPosition = buffer.bytePosition();
+        int curPos;
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
         headerLength = (int) buffer.readUnsigned(8);
@@ -213,7 +219,8 @@ public final class MBusAuthenticationFragmentationHeader implements Message {
             messageCounter = buffer.readUnsigned(32);
             hasMessageCounter = true;
         }
-        buffer.readBytes((int) (isMacPresent() ? (((((getHeaderLength() - 2) - (isMessageControlPresent() ? 1 : 0)) - (isKeyInformationPresent() ? 2 : 0)) - (isMessageCounterPresent() ? 4 : 0)) - (isMessageLengthPresent() ? 2 : 0)) : 0), mac);
+        curPos = buffer.bytePosition() - startPosition;
+        buffer.readBytes((int) (isMacPresent() ? getHeaderLength() + 1 - curPos - getMessageLengthSize() : 0), mac);
         hasMessageLength = false;
         if (isMessageLengthPresent()) {
             messageLength = (int) buffer.readUnsigned(16);
@@ -226,7 +233,14 @@ public final class MBusAuthenticationFragmentationHeader implements Message {
     public void serialize(WriteBuffer buffer) {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
-        buffer.writeUnsigned(8, lengthInBytes() - 1);
+        int headerLengthValue = lengthInBytes() - 1;
+        if (headerLengthValue < 0 || headerLengthValue > 255) {
+            throw new IllegalStateException("MBusAuthenticationFragmentationHeader.headerLength: does not fit into 8 bits");
+        }
+        buffer.writeUnsigned(8, headerLengthValue);
+        if (fragmentId < 0 || fragmentId > 255) {
+            throw new IllegalStateException("MBusAuthenticationFragmentationHeader.fragmentId: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, fragmentId);
         buffer.writeBit(reserved1);
         buffer.writeBit(moreFragments);
@@ -236,16 +250,43 @@ public final class MBusAuthenticationFragmentationHeader implements Message {
         buffer.writeBit(macPresent);
         buffer.writeBit(keyInformationPresent);
         buffer.writeBit(reserved2);
+        if (hasMessageControl != isMessageControlPresent()) {
+            throw new IllegalStateException("MBusAuthenticationFragmentationHeader.messageControl: has to be present if, and only if, messageControlPresent");
+        }
+        if (hasMessageControl && (messageControl < 0 || messageControl > 255)) {
+            throw new IllegalStateException("MBusAuthenticationFragmentationHeader.messageControl: does not fit into 8 bits");
+        }
         if (hasMessageControl) {
             buffer.writeUnsigned(8, messageControl);
+        }
+        if (hasKeyInformation != isKeyInformationPresent()) {
+            throw new IllegalStateException("MBusAuthenticationFragmentationHeader.keyInformation: has to be present if, and only if, keyInformationPresent");
+        }
+        if (hasKeyInformation && (keyInformation < 0 || keyInformation > 65535)) {
+            throw new IllegalStateException("MBusAuthenticationFragmentationHeader.keyInformation: does not fit into 16 bits");
         }
         if (hasKeyInformation) {
             buffer.writeUnsigned(16, keyInformation);
         }
+        if (hasMessageCounter != isMessageCounterPresent()) {
+            throw new IllegalStateException("MBusAuthenticationFragmentationHeader.messageCounter: has to be present if, and only if, messageCounterPresent");
+        }
+        if (hasMessageCounter && (messageCounter < 0 || messageCounter > 4294967295L)) {
+            throw new IllegalStateException("MBusAuthenticationFragmentationHeader.messageCounter: does not fit into 32 bits");
+        }
         if (hasMessageCounter) {
             buffer.writeUnsigned(32, messageCounter);
         }
+        if (!isMacPresent() && mac.length() != 0) {
+            throw new IllegalStateException("MBusAuthenticationFragmentationHeader.mac: has the wrong size, expected macPresent ? headerLength + 1 - curPos - messageLengthSize : 0");
+        }
         buffer.writeBytes(mac);
+        if (hasMessageLength != isMessageLengthPresent()) {
+            throw new IllegalStateException("MBusAuthenticationFragmentationHeader.messageLength: has to be present if, and only if, messageLengthPresent");
+        }
+        if (hasMessageLength && (messageLength < 0 || messageLength > 65535)) {
+            throw new IllegalStateException("MBusAuthenticationFragmentationHeader.messageLength: does not fit into 16 bits");
+        }
         if (hasMessageLength) {
             buffer.writeUnsigned(16, messageLength);
         }
@@ -312,7 +353,7 @@ public final class MBusAuthenticationFragmentationHeader implements Message {
 
     @Override
     public String toString() {
-        return "MBusAuthenticationFragmentationHeader{" + "headerLength=" + getHeaderLength() + ", " + "fragmentId=" + getFragmentId() + ", " + "reserved1=" + isReserved1() + ", " + "moreFragments=" + isMoreFragments() + ", " + "messageControlPresent=" + isMessageControlPresent() + ", " + "messageLengthPresent=" + isMessageLengthPresent() + ", " + "messageCounterPresent=" + isMessageCounterPresent() + ", " + "macPresent=" + isMacPresent() + ", " + "keyInformationPresent=" + isKeyInformationPresent() + ", " + "reserved2=" + isReserved2() + ", " + "messageControl=" + getMessageControl() + ", " + "keyInformation=" + getKeyInformation() + ", " + "messageCounter=" + getMessageCounter() + ", " + "mac=" + getMac() + ", " + "messageLength=" + getMessageLength() + "}";
+        return "MBusAuthenticationFragmentationHeader{" + "headerLength=" + getHeaderLength() + ", " + "fragmentId=" + getFragmentId() + ", " + "reserved1=" + isReserved1() + ", " + "moreFragments=" + isMoreFragments() + ", " + "messageControlPresent=" + isMessageControlPresent() + ", " + "messageLengthPresent=" + isMessageLengthPresent() + ", " + "messageCounterPresent=" + isMessageCounterPresent() + ", " + "macPresent=" + isMacPresent() + ", " + "keyInformationPresent=" + isKeyInformationPresent() + ", " + "reserved2=" + isReserved2() + ", " + "messageControl=" + getMessageControl() + ", " + "keyInformation=" + getKeyInformation() + ", " + "messageCounter=" + getMessageCounter() + ", " + "messageLengthSize=" + getMessageLengthSize() + ", " + "mac=" + getMac() + ", " + "messageLength=" + getMessageLength() + "}";
     }
 
 }

@@ -23,7 +23,11 @@ public final class MBusPlainTextUnit implements Message {
 
     @Override
     public void serialize(WriteBuffer buffer) {
-        buffer.writeUnsigned(8, getText().length());
+        int textLengthValue = getText().length();
+        if (textLengthValue < 0 || textLengthValue > 255) {
+            throw new IllegalStateException("MBusPlainTextUnit.textLength: does not fit into 8 bits");
+        }
+        buffer.writeUnsigned(8, textLengthValue);
         buffer.writeBytes(text);
     }
 

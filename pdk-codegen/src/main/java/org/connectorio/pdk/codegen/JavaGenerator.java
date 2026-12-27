@@ -23,10 +23,20 @@ import java.util.TreeMap;
 /**
  * Generates reusable Java classes from mspec files.
  *
- * <p>Functions called through STATIC_CALL have to be public static methods of the class given to the constructor. They
- * get translated arguments, "readBuffer" becomes the ReadBuffer. Functions of checksum fields are an exception: they are
- * called with (byte[] data, int offset, int length) covering everything from the first argument, which has to be a field
- * of the same type, up to the checksum itself.</p>
+ * <p>Expressions can refer to fields and their properties, arguments of the type, constants (EnumType.CONSTANT) and null
+ * for optional fields which are absent. lengthInBytes is the size of the type, COUNT(array) the one of an array, and
+ * CAST(value, "EnumType") the constant of a value, null if it is not defined. While reading, curPos is the number of
+ * bytes since the start of the type; a case shares it with the type it belongs to.</p>
+ *
+ * <p>Functions called through STATIC_CALL have to be static methods of the class given to the constructor. They get
+ * translated arguments, "readBuffer" becomes the ReadBuffer. Checksum, implicit and validation fields can give them
+ * fields of the same type which follow each other. The function is called with their bytes then: (byte[] data, int
+ * offset, int length).</p>
+ *
+ * <p>serialize() throws an IllegalStateException if fields contradict each other: conditions of optional fields, cases of
+ * type switches, sizes of arrays and validations are verified, as well as the range of numbers. Expressions which have a
+ * value while reading only are left out, these are the ones using arguments of the type, implicit fields, curPos and
+ * readBuffer.</p>
  */
 public final class JavaGenerator {
 
@@ -50,9 +60,10 @@ public final class JavaGenerator {
      */
     public Map<String, String> generate(List<Path> mspecFiles) throws IOException {
         Map<String, String> sources = new TreeMap<>();
-        for (TypeDefinition type : parse(mspecFiles).values()) {
+        Map<String, TypeDefinition> types = parse(mspecFiles);
+        for (TypeDefinition type : types.values()) {
             try {
-                sources.put(type.getName(), generate(type));
+                sources.put(type.getName(), generate(type, types));
             } catch (GeneratorException e) {
                 throw new GeneratorException(type.getName() + ": " + e.getMessage(), e);
             }
@@ -80,7 +91,7 @@ public final class JavaGenerator {
         return sources.size();
     }
 
-    private static Map<String, TypeDefinition> parse(List<Path> mspecFiles) throws IOException {
+    static Map<String, TypeDefinition> parse(List<Path> mspecFiles) throws IOException {
         ValidatableTypeContext context = null;
         for (Path file : mspecFiles) {
             try (InputStream input = Files.newInputStream(file)) {
@@ -98,13 +109,13 @@ public final class JavaGenerator {
         return new LinkedHashMap<>(context.getTypeDefinitions());
     }
 
-    private String generate(TypeDefinition type) {
+    private String generate(TypeDefinition type, Map<String, TypeDefinition> types) {
         SourceWriter out = new SourceWriter();
         out.line(HEADER).line("package " + packageName + ";").blank();
         if (type instanceof EnumTypeDefinition) {
             generateEnum((EnumTypeDefinition) type, out);
         } else if (type instanceof ComplexTypeDefinition && !(type instanceof DataIoTypeDefinition)) {
-            new MessageGenerator((ComplexTypeDefinition) type, functionsName(), out).generate();
+            new MessageGenerator((ComplexTypeDefinition) type, functionsName(), types, out).generate();
         } else {
             throw new GeneratorException("dataIo types are not supported");
         }

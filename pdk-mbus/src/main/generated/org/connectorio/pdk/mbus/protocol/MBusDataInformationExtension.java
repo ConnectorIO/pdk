@@ -90,9 +90,21 @@ public final class MBusDataInformationExtension implements Message {
     @Override
     public void serialize(WriteBuffer buffer) {
         buffer.writeBit(extension);
+        if (subUnit < 0 || subUnit > 1) {
+            throw new IllegalStateException("MBusDataInformationExtension.subUnit: does not fit into 1 bits");
+        }
         buffer.writeUnsigned(1, subUnit);
+        if (tariff < 0 || tariff > 3) {
+            throw new IllegalStateException("MBusDataInformationExtension.tariff: does not fit into 2 bits");
+        }
         buffer.writeUnsigned(2, tariff);
+        if (storageNumber < 0 || storageNumber > 15) {
+            throw new IllegalStateException("MBusDataInformationExtension.storageNumber: does not fit into 4 bits");
+        }
         buffer.writeUnsigned(4, storageNumber);
+        if (hasNext != isExtension()) {
+            throw new IllegalStateException("MBusDataInformationExtension.next: has to be present if, and only if, extension");
+        }
         if (hasNext) {
             next.serialize(buffer);
         }

@@ -35,7 +35,8 @@ public final class MBusFrameShort {
         int controlStart = buffer.arrayPosition();
         control = (int) buffer.readUnsigned(8);
         address = (int) buffer.readUnsigned(8);
-        if (buffer.readUnsigned(8) != MBusFunctions.checksum(buffer.array(), controlStart, buffer.arrayPosition() - 1 - controlStart)) {
+        int addressEnd = buffer.arrayPosition();
+        if (buffer.readUnsigned(8) != MBusFunctions.checksum(buffer.array(), controlStart, addressEnd - controlStart)) {
             throw ParseException.Reason.CHECKSUM_MISMATCH.exception();
         }
         if ((int) buffer.readUnsigned(8) != STOP_BYTE) {
@@ -45,9 +46,16 @@ public final class MBusFrameShort {
 
     void serialize(WriteBuffer buffer) {
         int controlStart = buffer.bytePosition();
+        if (control < 0 || control > 255) {
+            throw new IllegalStateException("MBusFrameShort.control: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, control);
+        if (address < 0 || address > 255) {
+            throw new IllegalStateException("MBusFrameShort.address: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, address);
-        buffer.writeUnsigned(8, MBusFunctions.checksum(buffer.array(), controlStart, buffer.bytePosition() - controlStart));
+        int addressEnd = buffer.bytePosition();
+        buffer.writeUnsigned(8, MBusFunctions.checksum(buffer.array(), controlStart, addressEnd - controlStart));
         buffer.writeUnsigned(8, STOP_BYTE);
     }
 

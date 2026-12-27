@@ -106,14 +106,41 @@ public final class MBusFixedData implements Message {
     public void serialize(WriteBuffer buffer) {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
+        if (identificationNumber < 0 || identificationNumber > 4294967295L) {
+            throw new IllegalStateException("MBusFixedData.identificationNumber: does not fit into 32 bits");
+        }
         buffer.writeUnsigned(32, identificationNumber);
+        if (accessNumber < 0 || accessNumber > 255) {
+            throw new IllegalStateException("MBusFixedData.accessNumber: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, accessNumber);
+        if (status < 0 || status > 255) {
+            throw new IllegalStateException("MBusFixedData.status: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, status);
+        if (mediumLow < 0 || mediumLow > 3) {
+            throw new IllegalStateException("MBusFixedData.mediumLow: does not fit into 2 bits");
+        }
         buffer.writeUnsigned(2, mediumLow);
+        if (unit1 < 0 || unit1 > 63) {
+            throw new IllegalStateException("MBusFixedData.unit1: does not fit into 6 bits");
+        }
         buffer.writeUnsigned(6, unit1);
+        if (mediumHigh < 0 || mediumHigh > 3) {
+            throw new IllegalStateException("MBusFixedData.mediumHigh: does not fit into 2 bits");
+        }
         buffer.writeUnsigned(2, mediumHigh);
+        if (unit2 < 0 || unit2 > 63) {
+            throw new IllegalStateException("MBusFixedData.unit2: does not fit into 6 bits");
+        }
         buffer.writeUnsigned(6, unit2);
+        if (counter1 < 0 || counter1 > 4294967295L) {
+            throw new IllegalStateException("MBusFixedData.counter1: does not fit into 32 bits");
+        }
         buffer.writeUnsigned(32, counter1);
+        if (counter2 < 0 || counter2 > 4294967295L) {
+            throw new IllegalStateException("MBusFixedData.counter2: does not fit into 32 bits");
+        }
         buffer.writeUnsigned(32, counter2);
         buffer.byteOrder(outerByteOrder);
     }

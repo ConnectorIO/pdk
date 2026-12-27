@@ -49,16 +49,21 @@ public final class MBusUserDataExtendedLinkLayerAddressSession {
         return data;
     }
 
-    void parse(ReadBuffer buffer) throws ParseException {
+    void parse(ReadBuffer buffer, int startPosition) throws ParseException {
+        int curPos;
         getCommunicationControl().parse(buffer);
         accessNumber = (int) buffer.readUnsigned(8);
         getAddress().parse(buffer);
         getSessionNumber().parse(buffer);
-        buffer.readBytes((int) (parent.numBytes - 15), data);
+        curPos = buffer.bytePosition() - startPosition;
+        buffer.readBytes((int) (parent.numBytes - curPos), data);
     }
 
     void serialize(WriteBuffer buffer) {
         getCommunicationControl().serialize(buffer);
+        if (accessNumber < 0 || accessNumber > 255) {
+            throw new IllegalStateException("MBusUserDataExtendedLinkLayerAddressSession.accessNumber: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, accessNumber);
         getAddress().serialize(buffer);
         getSessionNumber().serialize(buffer);

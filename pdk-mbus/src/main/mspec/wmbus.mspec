@@ -31,7 +31,11 @@
 // not included in the length field.
 [type WMBusFrameFormatA                                                                      byteOrder='BIG_ENDIAN'
     [simple   WMBusFirstBlock header                                                          ]
-    [array    WMBusBlock('STATIC_CALL("blockLength", header.frameLength, readBuffer)') blocks count '(header.frameLength - 9 + 15) / 16']
+    [virtual  uint 8          numBlocks '(header.frameLength - 9 + 15) / 16'                  ]
+    // Size of the entire frame: its content, the length field and a CRC for each block
+    [virtual  uint 16         numBytes  'header.frameLength + 1 + 2 * (1 + numBlocks)'        ]
+    [array    WMBusBlock('numBytes - curPos > 18 ? 16 : numBytes - curPos - 2') blocks count 'numBlocks']
+    [validation 'lengthInBytes == numBytes' "size of the blocks"                              ]
 ]
 
 [type WMBusFirstBlock                                                                        byteOrder='BIG_ENDIAN'
@@ -52,4 +56,5 @@
     [array    byte            data    count '(frameLength > 127 ? 127 : frameLength) - 2'               ]
     [checksum uint 16         crc     'STATIC_CALL("crc", frameLength, data)'                      ]
     [optional WMBusBlock('frameLength - 129') block3 'frameLength > 129'                                ]
+    [validation 'lengthInBytes == frameLength + 1' "size of the blocks"                       ]
 ]

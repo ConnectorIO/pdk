@@ -122,14 +122,32 @@ public final class MBusDateTimeSeconds implements Message {
     public void serialize(WriteBuffer buffer) {
         buffer.writeBit(leapYear);
         buffer.writeBit(summerTime);
+        if (second < 0 || second > 63) {
+            throw new IllegalStateException("MBusDateTimeSeconds.second: does not fit into 6 bits");
+        }
         buffer.writeUnsigned(6, second);
         buffer.writeBit(invalid);
         buffer.writeBit(deviationPositive);
+        if (minute < 0 || minute > 63) {
+            throw new IllegalStateException("MBusDateTimeSeconds.minute: does not fit into 6 bits");
+        }
         buffer.writeUnsigned(6, minute);
+        if (dayOfWeek < 0 || dayOfWeek > 7) {
+            throw new IllegalStateException("MBusDateTimeSeconds.dayOfWeek: does not fit into 3 bits");
+        }
         buffer.writeUnsigned(3, dayOfWeek);
+        if (hour < 0 || hour > 31) {
+            throw new IllegalStateException("MBusDateTimeSeconds.hour: does not fit into 5 bits");
+        }
         buffer.writeUnsigned(5, hour);
         getDateValue().serialize(buffer);
+        if (deviationHours < 0 || deviationHours > 3) {
+            throw new IllegalStateException("MBusDateTimeSeconds.deviationHours: does not fit into 2 bits");
+        }
         buffer.writeUnsigned(2, deviationHours);
+        if (week < 0 || week > 63) {
+            throw new IllegalStateException("MBusDateTimeSeconds.week: does not fit into 6 bits");
+        }
         buffer.writeUnsigned(6, week);
     }
 

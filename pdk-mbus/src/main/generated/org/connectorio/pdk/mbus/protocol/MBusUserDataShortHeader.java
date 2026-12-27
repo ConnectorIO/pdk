@@ -24,9 +24,11 @@ public final class MBusUserDataShortHeader {
         return data;
     }
 
-    void parse(ReadBuffer buffer) throws ParseException {
+    void parse(ReadBuffer buffer, int startPosition) throws ParseException {
+        int curPos;
         getHeader().parse(buffer);
-        buffer.readBytes((int) ((parent.numBytes - 1) - getHeader().lengthInBytes()), data);
+        curPos = buffer.bytePosition() - startPosition;
+        buffer.readBytes((int) (parent.numBytes - curPos), data);
     }
 
     void serialize(WriteBuffer buffer) {

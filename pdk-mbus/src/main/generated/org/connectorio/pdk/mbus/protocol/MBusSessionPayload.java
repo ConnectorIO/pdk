@@ -22,10 +22,18 @@ public final class MBusSessionPayload implements Message {
 
     public void parse(ReadBuffer buffer, int numBytes) throws ParseException {
         this.numBytes = numBytes;
+        int startPosition = buffer.bytePosition();
+        int curPos;
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
         crc = (int) buffer.readUnsigned(16);
-        getPayload().parse(buffer, (int) (numBytes - 2));
+        int payloadStart = buffer.arrayPosition();
+        curPos = buffer.bytePosition() - startPosition;
+        getPayload().parse(buffer, (int) (numBytes - curPos));
+        int payloadEnd = buffer.arrayPosition();
+        if (getCrc() != MBusFunctions.crc(buffer.array(), payloadStart, payloadEnd - payloadStart)) {
+            throw ParseException.Reason.VALIDATION_FAILED.exception();
+        }
         buffer.byteOrder(outerByteOrder);
     }
 
@@ -33,8 +41,15 @@ public final class MBusSessionPayload implements Message {
     public void serialize(WriteBuffer buffer) {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
-        buffer.writeUnsigned(16, MBusFunctions.payloadCrc(getPayload()));
+        int crcPosition = buffer.bitPosition();
+        buffer.writeUnsigned(16, 0);
+        int payloadStart = buffer.bytePosition();
         getPayload().serialize(buffer);
+        int payloadEnd = buffer.bytePosition();
+        int crcContinue = buffer.bitPosition();
+        buffer.bitPosition(crcPosition);
+        buffer.writeUnsigned(16, MBusFunctions.crc(buffer.array(), payloadStart, payloadEnd - payloadStart));
+        buffer.bitPosition(crcContinue);
         buffer.byteOrder(outerByteOrder);
     }
 

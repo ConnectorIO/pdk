@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<testsuite xmlns="https://connectorio.org/pdk/testsuite">
+
+  <testcase name="single character">
+    <hex>E5</hex>
+    <MBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <Acknowledge/>
+    </MBusFrame>
+  </testcase>
+
+  <testcase name="SND-NKE to address 1">
+    <hex>1040014116</hex>
+    <MBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <Short>
+        <control>64</control>
+        <address>1</address>
+      </Short>
+    </MBusFrame>
+  </testcase>
+
+  <testcase name="REQ-UD2 to address 1">
+    <hex>105B015C16</hex>
+    <MBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <Short>
+        <control>91</control>
+        <address>1</address>
+      </Short>
+    </MBusFrame>
+  </testcase>
+
+  <testcase name="control frame, 9600 baud for all meters">
+    <hex>6803036853FEBD0E16</hex>
+    <MBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <Long>
+        <control>83</control>
+        <address>254</address>
+        <userData>
+          <controlInformation>189</controlInformation>
+          <NoHeader>
+            <data/>
+          </NoHeader>
+        </userData>
+      </Long>
+    </MBusFrame>
+  </testcase>
+
+  <testcase name="RSP-UD with variable data">
+    <hex>681F1F680802727856341224400107550000000313153100DA023B13018B60043718021816</hex>
+    <MBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <Long>
+        <control>8</control>
+        <address>2</address>
+        <userData>
+          <controlInformation>114</controlInformation>
+          <LongHeader>
+            <header>
+              <address>
+                <identificationNumber>305419896</identificationNumber>
+                <manufacturer>16420</manufacturer>
+                <version>1</version>
+                <deviceType>7</deviceType>
+              </address>
+              <accessNumber>85</accessNumber>
+              <status>0</status>
+              <configuration>
+                <encryptedLength>0</encryptedLength>
+                <flags>0</flags>
+                <securityMode>0</securityMode>
+              </configuration>
+            </header>
+            <data>0313153100DA023B13018B6004371802</data>
+          </LongHeader>
+        </userData>
+      </Long>
+    </MBusFrame>
+    <content>
+      <MBusVariableData xmlns="https://connectorio.org/pdk/mbus">
+        <records>
+          <extension>false</extension>
+          <storageNumberLsb>0</storageNumberLsb>
+          <functionField>INSTANTANEOUS</functionField>
+          <coding>INT24</coding>
+          <Fixed>
+            <vib>
+              <extension>false</extension>
+              <code>19</code>
+              <Standard/>
+            </vib>
+            <data>153100</data>
+          </Fixed>
+        </records>
+        <records>
+          <extension>true</extension>
+          <storageNumberLsb>1</storageNumberLsb>
+          <functionField>MAXIMUM</functionField>
+          <coding>BCD_4_DIGIT</coding>
+          <Fixed>
+            <dife>
+              <extension>false</extension>
+              <subUnit>0</subUnit>
+              <tariff>0</tariff>
+              <storageNumber>2</storageNumber>
+            </dife>
+            <vib>
+              <extension>false</extension>
+              <code>59</code>
+              <Standard/>
+            </vib>
+            <data>1301</data>
+          </Fixed>
+        </records>
+        <records>
+          <extension>true</extension>
+          <storageNumberLsb>0</storageNumberLsb>
+          <functionField>INSTANTANEOUS</functionField>
+          <coding>BCD_6_DIGIT</coding>
+          <Fixed>
+            <dife>
+              <extension>false</extension>
+              <subUnit>1</subUnit>
+              <tariff>2</tariff>
+              <storageNumber>0</storageNumber>
+            </dife>
+            <vib>
+              <extension>false</extension>
+              <code>4</code>
+              <Standard/>
+            </vib>
+            <data>371802</data>
+          </Fixed>
+        </records>
+      </MBusVariableData>
+    </content>
+  </testcase>
+
+  <testcase name="RSP-UD with fixed data">
+    <hex>68131368080573785634120A00E97E01000000350100003C16</hex>
+    <MBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <Long>
+        <control>8</control>
+        <address>5</address>
+        <userData>
+          <controlInformation>115</controlInformation>
+          <Fixed>
+            <fixedData>
+              <identificationNumber>305419896</identificationNumber>
+              <accessNumber>10</accessNumber>
+              <status>0</status>
+              <mediumLow>3</mediumLow>
+              <unit1>41</unit1>
+              <mediumHigh>1</mediumHigh>
+              <unit2>62</unit2>
+              <counter1>1</counter1>
+              <counter2>309</counter2>
+            </fixedData>
+          </Fixed>
+        </userData>
+      </Long>
+    </MBusFrame>
+  </testcase>
+
+  <testcase name="SND-UD, selection by secondary address">
+    <hex>680B0B6853FD5278563412FFFFFFFFB216</hex>
+    <MBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <Long>
+        <control>83</control>
+        <address>253</address>
+        <userData>
+          <controlInformation>82</controlInformation>
+          <NoHeader>
+            <data>78563412FFFFFFFF</data>
+          </NoHeader>
+        </userData>
+      </Long>
+    </MBusFrame>
+  </testcase>
+
+  <testcase name="RSP-UD, OMS security profile B">
+    <hex>683131680803900F002C25B30A0000A08518CCB022C5FD7278563412931533037500100710D371C801D409B0D928D5659759C2EC935B16</hex>
+    <MBusFrame xmlns="https://connectorio.org/pdk/mbus">
+      <Long>
+        <control>8</control>
+        <address>3</address>
+        <userData>
+          <controlInformation>144</controlInformation>
+          <AuthenticationFragmentation>
+            <header>
+              <fragmentId>0</fragmentId>
+              <reserved1>false</reserved1>
+              <moreFragments>false</moreFragments>
+              <messageControlPresent>true</messageControlPresent>
+              <messageLengthPresent>false</messageLengthPresent>
+              <messageCounterPresent>true</messageCounterPresent>
+              <macPresent>true</macPresent>
+              <keyInformationPresent>false</keyInformationPresent>
+              <reserved2>false</reserved2>
+              <messageControl>37</messageControl>
+              <messageCounter>2739</messageCounter>
+              <mac>A08518CCB022C5FD</mac>
+            </header>
+            <data>7278563412931533037500100710D371C801D409B0D928D5659759C2EC93</data>
+          </AuthenticationFragmentation>
+        </userData>
+      </Long>
+    </MBusFrame>
+  </testcase>
+
+</testsuite>

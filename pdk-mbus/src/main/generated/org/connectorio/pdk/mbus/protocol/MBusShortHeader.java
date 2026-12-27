@@ -45,7 +45,13 @@ public final class MBusShortHeader implements Message {
     public void serialize(WriteBuffer buffer) {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
+        if (accessNumber < 0 || accessNumber > 255) {
+            throw new IllegalStateException("MBusShortHeader.accessNumber: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, accessNumber);
+        if (status < 0 || status > 255) {
+            throw new IllegalStateException("MBusShortHeader.status: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, status);
         getConfiguration().serialize(buffer);
         buffer.byteOrder(outerByteOrder);

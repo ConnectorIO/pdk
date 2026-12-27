@@ -19,8 +19,10 @@ public final class MBusUserDataFormat {
         return format;
     }
 
-    void parse(ReadBuffer buffer) throws ParseException {
-        getFormat().parse(buffer, (int) (parent.numBytes - 1));
+    void parse(ReadBuffer buffer, int startPosition) throws ParseException {
+        int curPos;
+        curPos = buffer.bytePosition() - startPosition;
+        getFormat().parse(buffer, (int) (parent.numBytes - curPos));
     }
 
     void serialize(WriteBuffer buffer) {

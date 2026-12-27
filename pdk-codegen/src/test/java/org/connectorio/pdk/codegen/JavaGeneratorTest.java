@@ -8,6 +8,7 @@ import org.connectorio.pdk.buffer.Message;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.xml.sax.SAXException;
 
 import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
@@ -19,6 +20,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -41,13 +43,20 @@ class JavaGeneratorTest {
             Files.writeString(file, source.getValue());
             arguments.add(file.toString());
         }
+        Path functions = Files.writeString(directory.resolve("Functions.java"), "package sample; final class Functions { private Functions() { } "
+            + "static int sum(byte[] data, int offset, int length) { int sum = 0; for (int i = offset; i < offset + length; i++) { sum += data[i]; } return sum & 0xFF; } }");
+        arguments.add(functions.toString());
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         assertEquals(0, compiler.run(null, null, null, arguments.toArray(new String[0])));
         loader = new URLClassLoader(new URL[]{directory.toUri().toURL()}, Message.class.getClassLoader());
     }
 
     private static Message create() throws Exception {
-        return (Message) loader.loadClass("sample.SampleMessage").getConstructor().newInstance();
+        return create("SampleMessage");
+    }
+
+    private static Message create(String type) throws Exception {
+        return (Message) loader.loadClass("sample." + type).getConstructor().newInstance();
     }
 
     private static Object call(Object target, String method, Object... arguments) throws Exception {
@@ -127,9 +136,142 @@ class JavaGeneratorTest {
         assertEquals(ParseException.Reason.TRUNCATED, reason(0xCA, 0xFE, 0x10, 0x00, 0x07, 0x01, 0x02, 0x41));
     }
 
+    @Test
+    void validationsAreAppliedWhileReading() throws Exception {
+        assertDoesNotThrow(() -> parseBlock(0x26, 0x22, 0x01, 0x03, 0xFE));
+        assertEquals(ParseException.Reason.VALIDATION_FAILED, assertThrows(ParseException.class, () -> parseBlock(0x27, 0x22, 0x01, 0x03, 0xFE)).getReason());
+        assertEquals(ParseException.Reason.VALIDATION_FAILED, assertThrows(ParseException.class, () -> parseBlock(0x26, 0x22, 0x01, 0x03, 0x00)).getReason());
+        assertEquals(ParseException.Reason.TRUNCATED, assertThrows(ParseException.class, () -> parseBlock(0x26, 0x22, 0x01, 0x03)).getReason());
+    }
+
+    private static void parseBlock(int... bytes) throws Exception {
+        byte[] data = new byte[bytes.length + 1];
+        for (int i = 0; i < bytes.length; i++) {
+            data[i + 1] = (byte) bytes[i];
+        }
+        ReadBuffer buffer = new ReadBuffer(data);
+        // The position is relative to the start of the type
+        buffer.skip(8);
+        try {
+            call(create("SampleBlock"), "parse", buffer, bytes.length);
+        } catch (InvocationTargetException e) {
+            throw (Exception) e.getCause();
+        }
+    }
+
+    @Test
+    void contradictingFieldsAreNotWritten() throws Exception {
+        Message block = create("SampleBlock");
+        call(block, "setCode", 1);
+        assertArrayEquals(new int[]{0x01, 0x01}, serialize(block));
+        call(block, "setSize", 2);
+        assertRejected("SampleBlock.content: has the wrong size, expected size", block);
+        call(call(block, "getContent"), "set", new byte[2], 0, 2);
+        call(block, "setFactor", 1);
+        assertRejected("SampleBlock.factor: has to be present if, and only if, unit == SampleUnit.SCALED", block);
+        call(block, "setCode", 2);
+        assertArrayEquals(new int[]{0x22, 0x22, 0, 0, 1}, serialize(block));
+        call(call(block, "getRemainder"), "set", new byte[2], 0, 2);
+        assertRejected("SampleBlock.remainder: has the wrong size, expected factor != null ? 0 : numBytes - curPos", block);
+        call(block, "setFactor", 0);
+        assertRejected("SampleBlock: factor of zero, expected factor == null || factor != 0", block);
+        call(block, "setFactor", -129);
+        assertRejected("SampleBlock.factor: does not fit into 8 bits", block);
+        call(block, "setCode", 16);
+        assertRejected("SampleBlock.code: does not fit into 4 bits", block);
+
+        Message message = create();
+        assertRejected("SampleBody: no case is selected", message);
+        assertThrows(IllegalStateException.class, message::lengthInBytes);
+        Object content = call(call(call(message, "getBody"), "selectText"), "getContent");
+        assertRejected("SampleMessage.kind: is not set", message);
+        call(message, "setKind", loader.loadClass("sample.SampleKind").getEnumConstants()[0]);
+        // One byte more than the length field can express
+        call(content, "set", new byte[256], 0, 256);
+        assertRejected("SampleBodyText.size: does not fit into 8 bits", message);
+        call(content, "set", new byte[255], 0, 255);
+        assertEquals(262, serialize(message).length);
+    }
+
+    private static void assertRejected(String expected, Message message) {
+        assertEquals(expected, assertThrows(IllegalStateException.class, () -> message.serialize(new WriteBuffer(512))).getMessage());
+    }
+
+    @Test
+    void unsupportedExpressionsAreReported() {
+        assertUnsupported("have to follow each other", "[simple uint 8 a] [simple uint 8 b] [simple uint 8 c] [checksum uint 8 d 'STATIC_CALL(\"sum\", a, c)']");
+        assertUnsupported("needs a STATIC_CALL with fields", "[simple uint 8 a] [checksum uint 8 b 'a + 1']");
+        assertUnsupported("curPos is available while reading only", "[simple uint 8 a] [virtual uint 8 b 'curPos']");
+        assertUnsupported("enumerations only", "[simple uint 8 a] [virtual uint 8 b 'CAST(a, \"Broken\")']");
+        assertUnsupported("do not fail", "[simple uint 8 a] [validation 'a == 1' \"one\" shouldFail=false]");
+        assertUnsupported("calculated from itself", "[implicit uint 8 a 'STATIC_CALL(\"sum\", a)']");
+    }
+
+    private static void assertUnsupported(String expected, String fields) {
+        GeneratorException error = assertThrows(GeneratorException.class, () -> new JavaGenerator("sample", "sample.Functions")
+            .generate(List.of(Files.writeString(directory.resolve("broken.mspec"), "[type Broken " + fields + "]"))));
+        assertTrue(error.getMessage().contains(expected), error.getMessage());
+    }
+
     private static ParseException.Reason reason(int... data) throws Exception {
         Message message = create();
         return assertThrows(ParseException.class, () -> parse(message, data)).getReason();
+    }
+
+    @Test
+    void messagesMatchTheirXml() throws Exception {
+        TestSuite suite = suite();
+        for (TestSuite.TestCase test : suite.load(Path.of("src/test/resources/sample.xml"))) {
+            test.run();
+        }
+        assertEquals(Set.of(), suite.getUntested());
+    }
+
+    @Test
+    void differencesAreReported() throws Exception {
+        String text = Files.readString(Path.of("src/test/resources/sample.xml"));
+        // Value and byte of the first message
+        assertFailure("sequence: expected 4661, got 4660", text.replace("<sequence>4660<", "<sequence>4661<"));
+        assertFailure("offset: expected -2, got -1", text.replace("FFE7", "FFF7"));
+        // Values which are not a part of the XML
+        assertFailure("CONSTANT_MISMATCH", text.replace("CAFE 51", "CAFF 51"));
+        assertFailure("message built from XML differ", text.replace("51 000E", "51 000F"));
+        // Only one of both forms has it
+        assertFailure("expected nothing, got sequence", text.replace("<sequence>4660</sequence>", ""));
+        assertFailure("8 bits remain", text.replace("0000 1234", "0000 1234 00"));
+        assertFailure("no field with the bytes of its content", text.replace("<x>1</x>\n        <y>-2</y>\n      </SamplePoint>", "<x>1</x>\n        <y>-3</y>\n      </SamplePoint>"));
+    }
+
+    private static void assertFailure(String expected, String text) throws Exception {
+        Path file = Files.writeString(directory.resolve("changed.xml"), text);
+        AssertionError error = assertThrows(AssertionError.class, () -> {
+            for (TestSuite.TestCase test : suite().load(file)) {
+                test.run();
+            }
+        });
+        assertTrue(error.getMessage().contains(expected), error.getMessage());
+    }
+
+    @Test
+    void invalidXmlIsRejected() throws Exception {
+        String text = Files.readString(Path.of("src/test/resources/sample.xml"));
+        assertInvalid(text.replace("<version>5<", "<version>16<"));
+        assertInvalid(text.replace("<kind>TEXT<", "<kind>PICTURE<"));
+        assertInvalid(text.replace("<channel>7</channel>", "<channel>7</channel><negative>true</negative>"));
+        assertInvalid(text.replace("CAFE", "CAF"));
+        assertInvalid(text.replace("<testsuite ", "<!DOCTYPE testsuite><testsuite "));
+    }
+
+    private static void assertInvalid(String text) throws Exception {
+        Path file = Files.writeString(directory.resolve("invalid.xml"), text);
+        SAXException error = assertThrows(SAXException.class, () -> suite().load(file));
+        assertTrue(error.getMessage().contains("invalid.xml, line "), error.getMessage());
+    }
+
+    private static TestSuite suite() throws Exception {
+        Path schema = Files.writeString(directory.resolve("sample.xsd"), SchemaGenerator.generate("https://connectorio.org/pdk/sample",
+            List.of(Path.of("src/test/mspec/sample.mspec"))));
+        return new TestSuite("sample", loader, schema);
     }
 
 }

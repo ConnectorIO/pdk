@@ -9,6 +9,7 @@ public final class MBusDataRecord implements Message {
         SPECIAL, VARIABLE, FIXED
     }
 
+    int numBytes;
     private boolean extension;
     private int storageNumberLsb;
     private MBusFunction functionField;
@@ -122,7 +123,9 @@ public final class MBusDataRecord implements Message {
         return fixedCase;
     }
 
-    public void parse(ReadBuffer buffer) throws ParseException {
+    public void parse(ReadBuffer buffer, int numBytes) throws ParseException {
+        this.numBytes = numBytes;
+        int startPosition = buffer.bytePosition();
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
         extension = buffer.readBit();
@@ -136,7 +139,7 @@ public final class MBusDataRecord implements Message {
             throw ParseException.Reason.UNKNOWN_VALUE.exception();
         }
         if (getCoding() == MBusDataCoding.SPECIAL_FUNCTION) {
-            prepareSpecial().parse(buffer);
+            prepareSpecial().parse(buffer, startPosition);
         } else if (getCoding() == MBusDataCoding.VARIABLE_LENGTH) {
             prepareVariable().parse(buffer);
         } else {
@@ -150,9 +153,24 @@ public final class MBusDataRecord implements Message {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
         buffer.writeBit(extension);
+        if (storageNumberLsb < 0 || storageNumberLsb > 1) {
+            throw new IllegalStateException("MBusDataRecord.storageNumberLsb: does not fit into 1 bits");
+        }
         buffer.writeUnsigned(1, storageNumberLsb);
+        if (functionField == null) {
+            throw new IllegalStateException("MBusDataRecord.functionField: is not set");
+        }
         buffer.writeUnsigned(2, functionField.getValue());
+        if (coding == null) {
+            throw new IllegalStateException("MBusDataRecord.coding: is not set");
+        }
         buffer.writeUnsigned(4, coding.getValue());
+        if (currentCase == null) {
+            throw new IllegalStateException("MBusDataRecord: no case is selected");
+        }
+        if (currentCase != findCase()) {
+            throw new IllegalStateException("MBusDataRecord: " + currentCase + " does not match coding");
+        }
         switch (currentCase) {
             case SPECIAL:
                 specialCase.serialize(buffer);
@@ -167,9 +185,25 @@ public final class MBusDataRecord implements Message {
         buffer.byteOrder(outerByteOrder);
     }
 
+    /**
+     * @return case which belongs to the fields, null if there is none
+     */
+    private Case findCase() {
+        if (getCoding() == MBusDataCoding.SPECIAL_FUNCTION) {
+            return Case.SPECIAL;
+        }
+        if (getCoding() == MBusDataCoding.VARIABLE_LENGTH) {
+            return Case.VARIABLE;
+        }
+        return Case.FIXED;
+    }
+
     @Override
     public int lengthInBits() {
         int result = 8;
+        if (currentCase == null) {
+            throw new IllegalStateException("MBusDataRecord: no case is selected");
+        }
         switch (currentCase) {
             case SPECIAL:
                 result += specialCase.lengthInBits();
@@ -194,6 +228,7 @@ public final class MBusDataRecord implements Message {
     }
 
     void copyFrom(MBusDataRecord other) {
+        numBytes = other.numBytes;
         extension = other.extension;
         storageNumberLsb = other.storageNumberLsb;
         functionField = other.functionField;

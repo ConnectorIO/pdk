@@ -53,8 +53,9 @@ public final class WMBusFrameFormatB implements Message {
         buffer.byteOrder(ByteOrder.BIG_ENDIAN);
         int frameLengthStart = buffer.arrayPosition();
         frameLength = (int) buffer.readUnsigned(8);
-        buffer.readBytes((int) (((getFrameLength() > 127) ? 127 : getFrameLength()) - 2), data);
-        if (buffer.readUnsigned(16) != MBusFunctions.crc(buffer.array(), frameLengthStart, buffer.arrayPosition() - 2 - frameLengthStart)) {
+        buffer.readBytes((int) ((getFrameLength() > 127 ? 127 : getFrameLength()) - 2), data);
+        int dataEnd = buffer.arrayPosition();
+        if (buffer.readUnsigned(16) != MBusFunctions.crc(buffer.array(), frameLengthStart, dataEnd - frameLengthStart)) {
             throw ParseException.Reason.CHECKSUM_MISMATCH.exception();
         }
         hasBlock3 = false;
@@ -65,6 +66,9 @@ public final class WMBusFrameFormatB implements Message {
             block3.parse(buffer, (int) (getFrameLength() - 129));
             hasBlock3 = true;
         }
+        if (lengthInBytes() != getFrameLength() + 1) {
+            throw ParseException.Reason.VALIDATION_FAILED.exception();
+        }
         buffer.byteOrder(outerByteOrder);
     }
 
@@ -73,11 +77,24 @@ public final class WMBusFrameFormatB implements Message {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.BIG_ENDIAN);
         int frameLengthStart = buffer.bytePosition();
+        if (frameLength < 0 || frameLength > 255) {
+            throw new IllegalStateException("WMBusFrameFormatB.frameLength: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, frameLength);
+        if (data.length() != ((getFrameLength() > 127 ? 127 : getFrameLength()) - 2)) {
+            throw new IllegalStateException("WMBusFrameFormatB.data: has the wrong size, expected (frameLength > 127 ? 127 : frameLength) - 2");
+        }
         buffer.writeBytes(data);
-        buffer.writeUnsigned(16, MBusFunctions.crc(buffer.array(), frameLengthStart, buffer.bytePosition() - frameLengthStart));
+        int dataEnd = buffer.bytePosition();
+        buffer.writeUnsigned(16, MBusFunctions.crc(buffer.array(), frameLengthStart, dataEnd - frameLengthStart));
+        if (hasBlock3 != (getFrameLength() > 129)) {
+            throw new IllegalStateException("WMBusFrameFormatB.block3: has to be present if, and only if, frameLength > 129");
+        }
         if (hasBlock3) {
             block3.serialize(buffer);
+        }
+        if (lengthInBytes() != getFrameLength() + 1) {
+            throw new IllegalStateException("WMBusFrameFormatB: size of the blocks, expected lengthInBytes == frameLength + 1");
         }
         buffer.byteOrder(outerByteOrder);
     }

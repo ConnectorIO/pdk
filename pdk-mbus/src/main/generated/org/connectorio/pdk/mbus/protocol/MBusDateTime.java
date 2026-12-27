@@ -82,9 +82,18 @@ public final class MBusDateTime implements Message {
     public void serialize(WriteBuffer buffer) {
         buffer.writeBit(invalid);
         buffer.writeBit(reserved1);
+        if (minute < 0 || minute > 63) {
+            throw new IllegalStateException("MBusDateTime.minute: does not fit into 6 bits");
+        }
         buffer.writeUnsigned(6, minute);
         buffer.writeBit(summerTime);
+        if (hundredYear < 0 || hundredYear > 3) {
+            throw new IllegalStateException("MBusDateTime.hundredYear: does not fit into 2 bits");
+        }
         buffer.writeUnsigned(2, hundredYear);
+        if (hour < 0 || hour > 31) {
+            throw new IllegalStateException("MBusDateTime.hour: does not fit into 5 bits");
+        }
         buffer.writeUnsigned(5, hour);
         getDateValue().serialize(buffer);
     }

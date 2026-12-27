@@ -15,17 +15,31 @@ public final class WMBusFrameFormatA implements Message {
         return header;
     }
 
+    public int getNumBlocks() {
+        return (int) ((getHeader().getFrameLength() - 9 + 15) / 16);
+    }
+
+    public int getNumBytes() {
+        return (int) (getHeader().getFrameLength() + 1 + 2 * (1 + getNumBlocks()));
+    }
+
     public ReusableList<WMBusBlock> getBlocks() {
         return blocks;
     }
 
     public void parse(ReadBuffer buffer) throws ParseException {
+        int startPosition = buffer.bytePosition();
+        int curPos;
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.BIG_ENDIAN);
         getHeader().parse(buffer);
         blocks.clear();
-        for (int i = (int) (((getHeader().getFrameLength() - 9) + 15) / 16); i > 0; i--) {
-            blocks.add().parse(buffer, (int) MBusFunctions.blockLength(getHeader().getFrameLength(), buffer));
+        for (int i = (int) getNumBlocks(); i > 0; i--) {
+            curPos = buffer.bytePosition() - startPosition;
+            blocks.add().parse(buffer, (int) (getNumBytes() - curPos > 18 ? 16 : getNumBytes() - curPos - 2));
+        }
+        if (lengthInBytes() != getNumBytes()) {
+            throw ParseException.Reason.VALIDATION_FAILED.exception();
         }
         buffer.byteOrder(outerByteOrder);
     }
@@ -35,8 +49,14 @@ public final class WMBusFrameFormatA implements Message {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.BIG_ENDIAN);
         getHeader().serialize(buffer);
+        if (blocks.size() != getNumBlocks()) {
+            throw new IllegalStateException("WMBusFrameFormatA.blocks: has the wrong size, expected numBlocks");
+        }
         for (int i = 0; i < blocks.size(); i++) {
             blocks.get(i).serialize(buffer);
+        }
+        if (lengthInBytes() != getNumBytes()) {
+            throw new IllegalStateException("WMBusFrameFormatA: size of the blocks, expected lengthInBytes == numBytes");
         }
         buffer.byteOrder(outerByteOrder);
     }
@@ -70,7 +90,7 @@ public final class WMBusFrameFormatA implements Message {
 
     @Override
     public String toString() {
-        return "WMBusFrameFormatA{" + "header=" + getHeader() + ", " + "blocks=" + getBlocks() + "}";
+        return "WMBusFrameFormatA{" + "header=" + getHeader() + ", " + "numBlocks=" + getNumBlocks() + ", " + "numBytes=" + getNumBytes() + ", " + "blocks=" + getBlocks() + "}";
     }
 
 }

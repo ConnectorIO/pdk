@@ -22,21 +22,25 @@ public final class MBusFormatFrame implements Message {
         return formatSignature;
     }
 
-    public void setFormatSignature(int formatSignature) {
-        this.formatSignature = formatSignature;
-    }
-
     public ByteSlice getFormat() {
         return format;
     }
 
     public void parse(ReadBuffer buffer, int numBytes) throws ParseException {
         this.numBytes = numBytes;
+        int startPosition = buffer.bytePosition();
+        int curPos;
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
         formatLength = (int) buffer.readUnsigned(8);
         formatSignature = (int) buffer.readUnsigned(16);
-        buffer.readBytes((int) (numBytes - 3), format);
+        int formatStart = buffer.arrayPosition();
+        curPos = buffer.bytePosition() - startPosition;
+        buffer.readBytes((int) (numBytes - curPos), format);
+        int formatEnd = buffer.arrayPosition();
+        if (getFormatSignature() != MBusFunctions.crc(buffer.array(), formatStart, formatEnd - formatStart)) {
+            throw ParseException.Reason.VALIDATION_FAILED.exception();
+        }
         buffer.byteOrder(outerByteOrder);
     }
 
@@ -44,9 +48,19 @@ public final class MBusFormatFrame implements Message {
     public void serialize(WriteBuffer buffer) {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
+        if (formatLength < 0 || formatLength > 255) {
+            throw new IllegalStateException("MBusFormatFrame.formatLength: does not fit into 8 bits");
+        }
         buffer.writeUnsigned(8, formatLength);
-        buffer.writeUnsigned(16, formatSignature);
+        int formatSignaturePosition = buffer.bitPosition();
+        buffer.writeUnsigned(16, 0);
+        int formatStart = buffer.bytePosition();
         buffer.writeBytes(format);
+        int formatEnd = buffer.bytePosition();
+        int formatSignatureContinue = buffer.bitPosition();
+        buffer.bitPosition(formatSignaturePosition);
+        buffer.writeUnsigned(16, MBusFunctions.crc(buffer.array(), formatStart, formatEnd - formatStart));
+        buffer.bitPosition(formatSignatureContinue);
         buffer.byteOrder(outerByteOrder);
     }
 

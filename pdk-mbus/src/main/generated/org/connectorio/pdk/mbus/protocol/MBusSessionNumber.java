@@ -38,6 +38,9 @@ public final class MBusSessionNumber implements Message {
     public void serialize(WriteBuffer buffer) {
         ByteOrder outerByteOrder = buffer.byteOrder();
         buffer.byteOrder(ByteOrder.LITTLE_ENDIAN);
+        if (value < 0 || value > 4294967295L) {
+            throw new IllegalStateException("MBusSessionNumber.value: does not fit into 32 bits");
+        }
         buffer.writeUnsigned(32, value);
         buffer.byteOrder(outerByteOrder);
     }
